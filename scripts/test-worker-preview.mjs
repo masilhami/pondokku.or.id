@@ -14,7 +14,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({
  serviceBindings:{ASSETS:()=>new Response('Not found',{status:404})}
 }));
 try{
- for(const [host,indexable] of [['pondokku-astro-preview.example.workers.dev',false],['www.pondokku.or.id',true],['pondokku.or.id',true]]){
+ for(const [host,indexable] of [['pondokku-astro-preview.example.workers.dev',false],['www.pondokku.or.id',true]]){
   const robots=await mf.dispatchFetch('https://'+host+'/robots.txt');
   assert.equal(robots.status,200);assert.equal((await robots.text()).includes('Sitemap: https://www.pondokku.or.id/sitemap.xml'),indexable);
   assert.equal(robots.headers.has('X-Robots-Tag'),!indexable);
@@ -23,4 +23,7 @@ try{
   assert.equal(admin.status,200);assert.match(await admin.text(),/noindex,nofollow/);
   console.log('PASS actual Worker '+host+': robots, admin');
  }
+ const apex=await mf.dispatchFetch('https://pondokku.or.id/blog/berita?from=lama',{redirect:'manual'});
+ assert.equal(apex.status,308);assert.equal(apex.headers.get('Location'),'https://www.pondokku.or.id/blog/berita?from=lama');
+ console.log('PASS apex redirects to canonical www with path and query');
 }finally{await mf.dispose();}
