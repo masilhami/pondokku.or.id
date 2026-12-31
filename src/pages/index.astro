@@ -1,0 +1,24 @@
+---
+import Public from '../layouts/Public.astro';
+import NewsHighlights from '../components/NewsHighlights';
+import SidebarSlideshow from '../components/SidebarSlideshow';
+import LeftIklan from '../components/LeftIklan';
+import MainHeadline from '../components/MainHeadline';
+import SidebarIklan from '../components/SidebarIklan';
+import SubContentList from '../components/SubContentList';
+import SidebarPopuler from '../components/SidebarPopuler';
+import PhotoAndNewsList from '../components/PhotoAndNewsList';
+import {loadSite} from '../lib/content';
+const data=await loadSite();
+Astro.response.headers.set('Cache-Control','public,max-age=30,s-maxage=60');
+---
+<Public midBanner={data.midBanner}>
+<div class="w-full max-w-[1200px] mx-auto px-4 mt-6 space-y-6 pb-12">
+ <div class="flex flex-col lg:flex-row gap-4 w-full items-stretch"><div class="flex-1 min-w-0"><NewsHighlights highlightData={data.highlight} client:load/></div><div class="w-full lg:w-[300px] shrink-0"><SidebarSlideshow slides={data.slides} client:load/></div></div>
+ <div class="flex flex-col lg:flex-row gap-4 w-full relative">
+ <div class="w-[160px] shrink-0 hidden lg:block"><div class="sticky top-20"><LeftIklan adsData={data.leftAd} isSticky={true}/></div></div>
+ <div class="flex-1 min-w-0 space-y-6"><MainHeadline posts={data.posts.slice(0,5)}/>{data.posts.length>5&&<SubContentList posts={data.posts.slice(5,9)}/>}<PhotoAndNewsList posts={data.posts}/></div>
+ <div class="w-full lg:w-[300px] shrink-0 flex flex-col gap-6"><SidebarIklan adsData={data.rightAd} posts={data.posts}/><div class="w-full sticky top-20"><SidebarPopuler posts={data.posts} isSticky={false}/></div></div>
+ </div>
+</div>
+</Public>

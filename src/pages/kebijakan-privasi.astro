@@ -1,0 +1,6 @@
+---
+import Public from '../layouts/Public.astro';
+import CmsPage from '../ui/CmsPage';
+import {loadSite} from '../lib/content';const data=await loadSite(),page=data.pages.find(p=>p.slug==='kebijakan-privasi');
+---
+<Public title="Kebijakan Privasi" midBanner={data.midBanner}>{page?<CmsPage page={page}/>:<section class="max-w-[800px] mx-auto p-10"><h1 class="text-2xl font-bold">Privasi pengunjung</h1><p class="mt-4">Website publik ini dapat dibaca tanpa akun. Studio redaksi menggunakan autentikasi Neon untuk akun staf. Video yang disematkan dapat memuat layanan YouTube. Informasi kontak resmi dapat dilihat pada <a class="underline" href="/kontak">halaman kontak</a>.</p><p class="mt-4">Kebijakan lengkap dapat ditambahkan oleh pengelola pesantren.</p></section>}</Public>

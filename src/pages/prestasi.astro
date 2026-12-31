@@ -1,0 +1,6 @@
+---
+import Public from '../layouts/Public.astro';
+import Prestasi from '../ui/Prestasi';
+import {loadSite} from '../lib/content';const data=await loadSite();
+---
+<Public title="Prestasi Santri" midBanner={data.midBanner}><Prestasi daftarPrestasi={data.achievements}/></Public>

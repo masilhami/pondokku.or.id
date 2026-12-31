@@ -1,0 +1,8 @@
+---
+import Public from '../layouts/Public.astro';
+import Search from '../ui/Search';
+import {loadSite,searchPosts} from '../lib/content';
+const data=await loadSite();const q=Astro.url.searchParams.get('q')||'';const category=Astro.url.searchParams.get('category')||'';
+const results=searchPosts(data.posts,q,category);
+---
+<Public title="Pencarian berita" midBanner={data.midBanner} noindex><Search queryParam={q||category} results={results}/></Public>

@@ -1,0 +1,6 @@
+---
+import Public from '../layouts/Public.astro';
+import CmsPage from '../ui/CmsPage';
+import {loadSite} from '../lib/content';const data=await loadSite(),page=data.pages.find(p=>p.slug==='redaksi');
+---
+<Public title="Redaksi" midBanner={data.midBanner}>{page?<CmsPage page={page}/>:<section class="max-w-[1200px] mx-auto p-10"><h1 class="text-2xl font-bold">Redaksi Pondokku</h1><p class="mt-4">Susunan redaksi belum dipublikasikan.</p></section>}</Public>

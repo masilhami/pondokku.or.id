@@ -1,0 +1,8 @@
+---
+import '../cms.css';
+import Admin from '../components/Admin';
+import {secret} from '../lib/db';
+Astro.response.headers.set('Cache-Control','private,no-store');
+const authUrl=secret('NEON_AUTH_BASE_URL')||'';
+---
+<!doctype html><html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Pondokku Studio | CMS</title><link rel="icon" href="/favicon.ico"/></head><body><Admin authUrl={authUrl} client:only="react"/></body></html>

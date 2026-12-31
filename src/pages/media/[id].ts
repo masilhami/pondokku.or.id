@@ -1,0 +1,3 @@
+import {db} from '../../lib/db';
+import type { APIRoute } from 'astro';
+export const GET:APIRoute=async({params})=>{if(!params.id||!/^[a-zA-Z0-9_-]{1,120}$/.test(params.id))return new Response('Not found',{status:404});const [r]=await db()`select content_type,encode(bytes,'base64') as encoded from cms_media where id=${params.id} and is_public=true`;if(!r)return new Response('Not found',{status:404});const bytes=Uint8Array.from(atob(r.encoded),c=>c.charCodeAt(0));return new Response(bytes,{headers:{'Content-Type':r.content_type,'Cache-Control':'public,max-age=31536000,immutable','X-Content-Type-Options':'nosniff'}});};

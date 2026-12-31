@@ -1,0 +1,15 @@
+---
+import Public from '../../layouts/Public.astro';
+import Article,{articleMetadata} from '../../ui/Article';
+import {loadSite} from '../../lib/content';
+const data=await loadSite();
+const slug=Astro.params.slug||'';
+const post=data.posts.find(p=>p.slug===slug);
+if(!post) Astro.response.status=404;
+const metadata=post?articleMetadata(post,slug):null;
+const image=metadata?.openGraph?.images?.[0]?.url;
+Astro.response.headers.set('Cache-Control',post?'public,max-age=30,s-maxage=60':'no-store');
+---
+<Public title={metadata?.title||'Artikel tidak ditemukan'} description={metadata?.description||'Artikel tidak tersedia.'} image={image} article={!!post} author={post?.author} publishedAt={post?.publishedAt} midBanner={data.midBanner} noindex={!post}>
+ {post?<Article article={post} slug={slug} allPosts={data.posts} leftAd={data.leftAd} rightAd={data.rightAd}/>:<section class="max-w-[1200px] mx-auto p-12"><h1 class="text-2xl font-bold">Artikel tidak ditemukan</h1><a class="text-blue-700" href="/">Kembali ke beranda</a></section>}
+</Public>

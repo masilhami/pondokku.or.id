@@ -1,0 +1,6 @@
+---
+import Public from '../layouts/Public.astro';
+import Search from '../ui/Search';
+import {loadSite,searchPosts} from '../lib/content';const data=await loadSite();
+---
+<Public title="Agenda" midBanner={data.midBanner}><Search queryParam="Agenda" results={searchPosts(data.posts,'','agenda')}/></Public>

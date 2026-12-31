@@ -1,0 +1,22 @@
+---
+import '../styles.css';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
+const site='https://www.pondokku.or.id';
+const brand='Pondok Pesantren Khoiro Ummah';
+const defaultTitle='Pondok Pesantren Khoiro Ummah Salem Brebes - Portal Resmi';
+const {title=defaultTitle,description='Portal resmi Pondok Pesantren Khoiro Ummah, Desa Bentar, Kecamatan Salem, Kabupaten Brebes. Menyajikan berita terkini, program pendidikan, pendaftaran santri baru, dan kegiatan pesantren.',image='/images/banner.png',canonical=site+Astro.url.pathname,article=false,author,publishedAt,midBanner=null,noindex=false}=Astro.props;
+const fullTitle=title===defaultTitle?title:title+' | Ponpes Khoiro Ummah';
+const shareImage=new URL(image||'/images/banner.png',site).href;
+const structured=article?{'@context':'https://schema.org','@type':'Article',headline:title,description,image:shareImage,mainEntityOfPage:canonical,...(author?{author:{'@type':'Person',name:author}}:{}),...(publishedAt?{datePublished:publishedAt}:{})}:{'@context':'https://schema.org','@type':'Organization',name:brand,url:site,logo:site+'/images/logo-ponpes.png'};
+---
+<!doctype html><html lang="id" class="h-full antialiased"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{fullTitle}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/>
+{noindex&&<meta name="robots" content="noindex,follow"/>}
+<link rel="icon" href="/favicon.ico"/>
+<meta property="og:type" content={article?'article':'website'}/><meta property="og:locale" content="id_ID"/><meta property="og:site_name" content={brand}/><meta property="og:url" content={canonical}/><meta property="og:title" content={fullTitle}/><meta property="og:description" content={description}/><meta property="og:image" content={shareImage}/>
+<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={fullTitle}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={shareImage}/>
+{article&&publishedAt&&<meta property="article:published_time" content={publishedAt}/>}
+<script type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g,'\\u003c')} />
+</head><body class="min-h-full bg-gray-50 flex flex-col font-sans antialiased text-gray-900"><Header midBannerData={midBanner} client:load/><main class="flex-1"><slot/></main><Footer/></body></html>

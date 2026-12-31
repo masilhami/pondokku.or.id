@@ -1,0 +1,6 @@
+---
+import Public from '../layouts/Public.astro';
+import Photo from '../components/PhotoAndNewsList';
+import {loadSite} from '../lib/content'; const data=await loadSite();
+---
+<Public title="Galeri Kegiatan" midBanner={data.midBanner}><div class="max-w-[1200px] mx-auto px-4 py-8"><Photo posts={data.posts.filter(p=>p.mainImage||p.youtubeUrl)}/></div></Public>
