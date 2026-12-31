@@ -26,7 +26,7 @@ const imported=[],manifest=[];
 const sourceIds=new Set(records.map(d=>d._id));
 function canonical(value){if(Array.isArray(value))return value.map(canonical);if(!value||typeof value!=='object')return value;return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));}
 const digest=(v)=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
-const checks=verifyOnly?await sql`select d.id,d.kind,d.draft,d.published,d.revision,d.updated_by,exists(select 1 from cms_revision r where r.document_id=d.id and r.action='legacy-import') as was_imported from cms_document d order by d.id`:[];
+const checks=verifyOnly?await sql`select d.id,d.kind,d.draft,d.published,d.reserved_slug,d.revision,d.updated_by,exists(select 1 from cms_revision r where r.document_id=d.id and r.action='legacy-import') as was_imported from cms_document d order by d.id`:[];
 for(const d of records){
  const p=adapt(d);for(const k of ['_id','_type','_rev','_createdAt','_updatedAt'])delete p[k];
  if(d._type==='post'){p.slug=d.slug.current;p.categoryId=d.category?._ref||'';delete p.category;p.publishedAt=d.publishedAt||null;}
@@ -34,11 +34,11 @@ for(const d of records){
  const json=JSON.stringify(p);
  if(verifyOnly){
   const actual=checks.find(r=>r.id===d._id);const expectedHash=digest(p);
-  const status=!actual?'missing':actual.kind!==d._type?'kind-mismatch':!actual.published?'unpublished-in-target':digest(actual.published)!==expectedHash?'published-content-differs':digest(actual.draft)!==expectedHash?'target-draft-differs':'unchanged';
+  const status=!actual?'missing':actual.kind!==d._type?'kind-mismatch':!actual.published?'unpublished-in-target':digest(actual.published)!==expectedHash?'published-content-differs':digest(actual.draft)!==expectedHash?'target-draft-differs':d._type==='post'&&actual.reserved_slug!==p.slug?'url-reservation-mismatch':'unchanged';
   manifest.push({id:d._id,kind:d._type,slug:p.slug||null,sourceRevision:d._rev,sourceUpdatedAt:d._updatedAt,sourceHash:expectedHash,databaseRevision:actual?.revision||null,databaseEdited:!!actual?.updated_by,status});
   continue;
  }
- const row=await sql`with inserted as (insert into cms_document(id,kind,draft,published,updated_at,published_at) values(${d._id},${d._type},${json}::jsonb,${json}::jsonb,${d._updatedAt}::timestamptz,${d.publishedAt||d._createdAt}::timestamptz) on conflict(id) do nothing returning id,revision,draft)
+ const row=await sql`with inserted as (insert into cms_document(id,kind,draft,published,reserved_slug,updated_at,published_at) values(${d._id},${d._type},${json}::jsonb,${json}::jsonb,${d._type==='post'?p.slug:null},${d._updatedAt}::timestamptz,${d.publishedAt||d._createdAt}::timestamptz) on conflict(id) do nothing returning id,revision,draft)
  insert into cms_revision(document_id,revision,snapshot,action) select id,revision,draft,'legacy-import' from inserted returning document_id`;
  imported.push({kind:d._type,id:d._id,inserted:row.length});
 }
