@@ -37,7 +37,7 @@ export function StudioShell({actor,screen,title,subtitle,mobile,collapsed,groups
  };
  return <div className={'studio '+(collapsed?'rail-collapsed':'')}>
   <header className="studio-header">
-    <button className="studio-brand" type="button" onClick={()=>navigate('dashboard')} title="Dasbor utama"><img src="/images/logo-ponpes.png" alt=""/><span>Pondokku <b>Studio</b></span></button>
+    <button className="studio-brand" type="button" onClick={()=>navigate('dashboard')} title="Dasbor utama"><img src="/images/pondokku-studio-logo.png" alt="" width={38} height={38}/><span>Pondokku <b>Studio</b></span></button>
     <button className="studio-toggle" type="button" aria-label="Tampilkan atau sembunyikan menu" aria-expanded={mobile||!collapsed} onClick={()=>{if(window.matchMedia('(max-width: 700px)').matches){setCollapsed(false);setMobile(!mobile)}else setCollapsed(!collapsed)}}><FaBars/></button>
     <div className="studio-heading"><FaHome/><span>{screenLabel(screen)}</span></div>
     <div className="studio-header-right">
