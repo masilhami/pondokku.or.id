@@ -15,6 +15,9 @@ import SidebarIklan from "@/components/SidebarIklan";
 import SidebarPopuler from "@/components/SidebarPopuler";
 
 import { urlFor } from "@/lib/media";
+import {getYoutubeId} from "@/lib/social-embed";
+import SocialEmbed from "@/components/SocialEmbed";
+import {safeLink} from "@/lib/validate";
 
 import {
   FaThumbsUp,
@@ -35,41 +38,6 @@ function getArticleUrl(slug: string): string {
     `/blog/${encodeURIComponent(slug)}`,
     SITE_URL
   ).href;
-}
-
-function getYoutubeId(url?: string): string | null {
-  if (!url) return null;
-
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.toLowerCase();
-    let id: string | null = null;
-
-    if (host === "youtu.be" || host === "www.youtu.be") {
-      id = parsed.pathname.split("/").filter(Boolean)[0] ?? null;
-    } else if (
-      host === "youtube.com" ||
-      host.endsWith(".youtube.com") ||
-      host === "youtube-nocookie.com" ||
-      host.endsWith(".youtube-nocookie.com")
-    ) {
-      const parts = parsed.pathname.split("/").filter(Boolean);
-
-      if (parts[0] === "watch") {
-        id = parsed.searchParams.get("v");
-      } else if (
-        ["embed", "shorts", "live", "v"].includes(parts[0] ?? "")
-      ) {
-        id = parts[1] ?? null;
-      }
-    }
-
-    return id && /^[a-zA-Z0-9_-]{11}$/.test(id)
-      ? id
-      : null;
-  } catch {
-    return null;
-  }
 }
 
 function getSanityImageUrl(imageSource: any): string | null {
@@ -97,12 +65,16 @@ function getFirstBodyImage(article: any): any {
   );
 }
 
+function firstArticleYoutubeId(post:any):string|null {
+  return getYoutubeId(post.youtubeUrl) || (Array.isArray(post.body) ? post.body.filter((b:any)=>b._type==='socialEmbed').map((b:any)=>getYoutubeId(b.url)).find(Boolean)||null : null);
+}
+
 function getThumbnail(post: any): string | null {
   const sanityImage = getSanityImageUrl(post.mainImage);
 
   if (sanityImage) return sanityImage;
 
-  const youtubeId = getYoutubeId(post.youtubeUrl);
+  const youtubeId = firstArticleYoutubeId(post);
 
   return youtubeId
     ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
@@ -131,7 +103,7 @@ function getShareImage(article: any): string | null {
     }
   }
 
-  const youtubeId = getYoutubeId(article.youtubeUrl);
+  const youtubeId = firstArticleYoutubeId(article);
 
   return youtubeId
     ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
@@ -266,6 +238,7 @@ export function articleMetadata(article:any,slug:string) {
 // Renderer gambar yang disisipkan dalam isi artikel.
 const portableTextComponents: PortableTextComponents = {
   types: {
+    socialEmbed: ({value}) => <SocialEmbed url={value.url} caption={value.caption}/>,
     image: ({ value }) => {
       const imageUrl = getSanityImageUrl(value);
 
@@ -299,6 +272,7 @@ const portableTextComponents: PortableTextComponents = {
     },
   },
 
+  marks: {link: ({children,value}) => {const href=safeLink(value?.href);return href?<a href={href} target={href.startsWith("/")?undefined:"_blank"} rel="noopener noreferrer" className="text-blue-700 underline">{children}</a>:<>{children}</>;}},
   block: {
     normal: ({ children }) => (
       <p className="mb-4 leading-relaxed">{children}</p>
@@ -549,15 +523,7 @@ export default function BlogDetailPage({article,slug,allPosts,leftAd,rightAd}: {
 
               {/* Video atau gambar utama */}
               {youtubeId ? (
-                <div className="w-full aspect-video bg-black rounded-xl overflow-hidden">
-                  <iframe
-                    className="w-full h-full border-0"
-                    src={`https://www.youtube.com/embed/${youtubeId}`}
-                    title={article.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
+                <SocialEmbed url={article.youtubeUrl} title={article.title} featured/>
               ) : finalImageSrc ? (
                 <figure className="space-y-2">
                   <div className="w-full aspect-[16/10] bg-gray-100 rounded-xl overflow-hidden relative border border-gray-100">
@@ -651,7 +617,7 @@ export default function BlogDetailPage({article,slug,allPosts,leftAd,rightAd}: {
                               </span>
                             )}
 
-                            {getYoutubeId(item.youtubeUrl) && (
+                            {firstArticleYoutubeId(item) && (
                               <VideoBadge />
                             )}
                           </Link>
@@ -754,7 +720,7 @@ export default function BlogDetailPage({article,slug,allPosts,leftAd,rightAd}: {
                               </span>
                             )}
 
-                            {getYoutubeId(news.youtubeUrl) && (
+                            {firstArticleYoutubeId(news) && (
                               <VideoBadge />
                             )}
                           </Link>

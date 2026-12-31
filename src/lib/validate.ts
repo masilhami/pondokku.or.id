@@ -1,3 +1,4 @@
+import {parseSocialEmbed} from './social-embed.ts';
 export class ValidationError extends Error {}
 export const kinds=['post','category','iklan','slideshow','prestasi','page'] as const;
 export const safeLink=(v:unknown)=>{if(typeof v!=='string'||!v)return '';if(/^\/(?!\/)[^\s\\]*$/.test(v))return v;try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}};
@@ -15,7 +16,10 @@ export function validateDoc(kind:string,raw:any,publishing=false){
   if(kind==='page'&&!['profil','visi-misi','guru-staf','kontak','redaksi','kebijakan-privasi'].includes(clean.slug))throw new ValidationError('Pilih halaman yang tersedia.');
   clean.categoryId=kind==='post'?string(raw.categoryId,150):'';
   clean.author=string(raw.author,200);clean.editor=string(raw.editor,200);
-  clean.youtubeUrl=safeLink(raw.youtubeUrl);
+  const featuredUrl=string(raw.youtubeUrl,2048);
+  const featured=featuredUrl?parseSocialEmbed(featuredUrl):null;
+  if(featuredUrl&&featured?.provider!=='youtube')throw new ValidationError('Link video utama harus berupa URL video YouTube yang valid.');
+  clean.youtubeUrl=featured?.url||'';
   clean.summary=Array.isArray(raw.summary)?raw.summary.filter(x=>typeof x==='string').map(x=>x.slice(0,1000)).slice(0,20):[];
   clean.mainImage=media(raw.mainImage);
   clean.seoTitle=string(raw.seoTitle,100);clean.seoDescription=string(raw.seoDescription,300);
@@ -23,6 +27,11 @@ export function validateDoc(kind:string,raw:any,publishing=false){
   if(publishing&&!clean.publishedAt)clean.publishedAt=new Date().toISOString();
   if(!Array.isArray(raw.body)||raw.body.length>500)throw new ValidationError('Blok isi tidak valid.');
   clean.body=raw.body.map((b:any)=>{
+   if(b._type==='socialEmbed'){
+    const url=string(b.url,2048), parsed=parseSocialEmbed(url);
+    if((url&&!parsed)||(publishing&&!parsed))throw new ValidationError('Sematan harus berupa URL publik YouTube atau Instagram yang valid.');
+    return {_type:'socialEmbed',_key:string(b._key,100)||crypto.randomUUID(),url:parsed?.url||'',caption:string(b.caption,600)};
+   }
    if(b._type==='image')return {...media(b),_key:string(b._key,100)||crypto.randomUUID()};
    if(b._type!=='block'||!Array.isArray(b.children)||b.children.length>500)throw new ValidationError('Tipe blok tidak dikenal.');
    const defs=(Array.isArray(b.markDefs)?b.markDefs:[]).filter((d:any)=>d._type==='link'&&safeLink(d.href)).map((d:any)=>({_type:'link',_key:string(d._key,100),href:safeLink(d.href)}));
@@ -30,7 +39,7 @@ export function validateDoc(kind:string,raw:any,publishing=false){
    return {_type:'block',_key:string(b._key,100)||crypto.randomUUID(),style:['normal','h1','h2','h3','h4','blockquote'].includes(b.style)?b.style:'normal',...(b.listItem==='bullet'||b.listItem==='number'?{listItem:b.listItem,level:Math.min(5,Math.max(1,Number(b.level)||1))}:{}),markDefs:defs,children:b.children.map((c:any)=>({_type:'span',_key:string(c._key,100)||crypto.randomUUID(),text:typeof c.text==='string'?c.text.slice(0,30000):'',marks:Array.isArray(c.marks)?c.marks.filter((m:any)=>allowed.has(m)):[]}))};
   });
   if(publishing&&kind==='post'&&!clean.categoryId)throw new ValidationError('Pilih kategori.');
-  if(publishing&&!clean.body.some(b=>b._type==='image'||b.children?.some(c=>c.text))&&!clean.youtubeUrl)throw new ValidationError('Isi artikel belum diisi.');
+  if(publishing&&!clean.body.some(b=>b._type==='image'||(b._type==='socialEmbed'&&parseSocialEmbed(b.url))||b.children?.some(c=>c.text))&&!clean.youtubeUrl)throw new ValidationError('Isi artikel belum diisi.');
  }else if(kind==='category'){clean.isHighlight=!!raw.isHighlight;}
  else if(kind==='iklan'||kind==='slideshow'){
   clean.image=media(raw.image);clean.linkUrl=safeLink(raw.linkUrl);clean.isActive=raw.isActive!==false;

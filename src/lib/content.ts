@@ -14,7 +14,7 @@ export async function loadSite() {
  const achievements=docs.filter(d=>d.kind==='prestasi').sort((a,b)=>(b.tanggalLomba||'').localeCompare(a.tanggalLomba||''));
  return {posts,categories,highlight,slides,achievements,pages:docs.filter(d=>d.kind==="page"),leftAd:ad('left-sidebar'),rightAd:ad('right-sidebar-large'),midBanner:ad('mid-banner')};
 }
-export function textOf(body:any) {return Array.isArray(body)?body.flatMap(b=>(b.children||[]).map(c=>c.text||'')).join(' '):'';}
+export function textOf(body:any) {return Array.isArray(body)?body.flatMap(b=>b._type==='socialEmbed'?[b.caption||'']:(b.children||[]).map(c=>c.text||'')).join(' '):'';}
 export function searchPosts(posts:any[],query:string,category:string) {
  const normalize=(v:any)=>String(v||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const terms=normalize(query).split(' ').filter(Boolean);const c=normalize(category);
