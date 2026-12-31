@@ -14,6 +14,7 @@ export default function Admin({authUrl}:{authUrl:string}){
  const auth=useMemo(()=>authUrl?createAuthClient(authUrl):null,[authUrl]);
  const [actor,setActor]=useState<any>(null),[docs,setDocs]=useState<any[]>([]),[categories,setCategories]=useState<any[]>([]),[media,setMedia]=useState<any[]>([]);
  const [screen,setScreen]=useState('dashboard'),[selected,setSelected]=useState<any>(null),[draft,setDraft]=useState<any>(null),[filter,setFilter]=useState(''),[status,setStatus]=useState('all'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[message,setMessage]=useState(''),[error,setError]=useState(false),[mobile,setMobile]=useState(false),[history,setHistory]=useState<any[]>([]),[showPreview,setShowPreview]=useState(false),[pick,setPick]=useState<null|((v:any)=>void)>(null),[dirty,setDirty]=useState(false);
+ const [loginMode,setLoginMode]=useState<'otp'|'password'>('otp'),[otpSent,setOtpSent]=useState(false),[otp,setOtp]=useState(''),[requestedEmail,setRequestedEmail]=useState('');
  const canPublish=actor?.role==='admin'||actor?.role==='editor';
  function notice(s:string,err=false){setMessage(s);setError(err);}
  async function fetcher(url:string,init:RequestInit={},raw=false){
@@ -27,7 +28,24 @@ export default function Admin({authUrl}:{authUrl:string}){
  async function refreshMedia(){const r=await fetcher('/api/cms/media');setMedia(r.items);}
  useEffect(()=>{(async()=>{try{if(auth){const r=await auth.getSession();if(r.data?.user)await refresh();}}catch(e:any){notice(e.message,true)}finally{setLoading(false)}})()},[auth]);
  useEffect(()=>{if(!dirty)return;const handler=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler)},[dirty]);
- async function signIn(e:React.FormEvent){e.preventDefault();setBusy(true);notice('');try{if(!auth)throw Error('Autentikasi belum dikonfigurasi.');const r=await auth.signIn.email({email,password});if(r.error)throw Error(r.error.message||'Email atau sandi tidak sesuai.');setPassword('');await refresh();}catch(e:any){notice(e.message,true)}finally{setBusy(false)}}
+ async function signIn(e:React.FormEvent){
+  e.preventDefault();if(busy)return;setBusy(true);notice('');
+  try{
+   if(!auth)throw Error('Autentikasi belum dikonfigurasi.');
+   if(loginMode==='otp'&&!otpSent){
+    const normalized=email.trim().toLowerCase();
+    const r=await auth.emailOtp.sendVerificationOtp({email:normalized,type:'sign-in'});
+    if(r.error)throw Error('Tidak dapat mengirim kode saat ini. Coba lagi nanti.');
+    setRequestedEmail(normalized);setOtpSent(true);setOtp('');
+    notice('Jika email terdaftar, kode masuk telah dikirim. Periksa kotak masuk dan spam.');return;
+   }
+   const r=loginMode==='otp'?await auth.signIn.emailOtp({email:requestedEmail,otp:otp.trim()}):await auth.signIn.email({email:email.trim().toLowerCase(),password});
+   if(r.error)throw Error(loginMode==='otp'?'Kode tidak valid atau kedaluwarsa. Minta kode baru bila perlu.':'Email atau kata sandi tidak sesuai.');
+   setPassword('');setOtp('');await refresh();notice('');
+  }catch(e:any){notice(e.message||'Tidak dapat masuk.',true)}finally{setBusy(false)}
+ }
+ function switchLogin(mode:'otp'|'password'){setLoginMode(mode);setOtpSent(false);setOtp('');setRequestedEmail('');setPassword('');notice('')}
+
  function changeScreen(s:string){if(dirty&&!confirm('Perubahan belum disimpan. Tinggalkan editor?'))return;setScreen(s);setDraft(null);setSelected(null);setDirty(false);setFilter('');setStatus('all');setMobile(false);notice('');if(s==='media')refreshMedia().catch(e=>notice(e.message,true));}
  function edit(d:any){setSelected(d);setDraft(structuredClone(d?.draft||empty(screen)));setDirty(false);setHistory([]);setShowPreview(false);notice('');}
  const update=(field:string,value:any)=>{setDraft((d:any)=>({...d,[field]:value}));setDirty(true)};
@@ -38,7 +56,15 @@ export default function Admin({authUrl}:{authUrl:string}){
  async function openPicker(cb:any){setPick(()=>cb);try{await refreshMedia()}catch(e:any){notice(e.message,true)}}
  const imageField=(label:string,val:any,cb:any)=><div className="field"><label>{label}</label>{val?.asset?._ref&&<><MediaThumb id={val.asset._ref} fetcher={fetcher}/><Field label="Teks alternatif" value={val.alt} onChange={(v:any)=>cb({...val,alt:v})}/><Field label="Keterangan gambar" value={val.caption} onChange={(v:any)=>cb({...val,caption:v})}/></>}<div className="row"><button onClick={()=>openPicker(cb)}>Pilih / unggah gambar</button>{val&&<button className="danger" onClick={()=>cb(null)}>Lepas</button>}</div></div>;
  if(loading)return <div className="login-form"><p>Memuat Pondokku Studio…</p></div>;
- if(!actor)return <div className="login"><section className="login-visual"><img className="auth-logo" src="/images/logo-ponpes.png" alt="Logo Pondok Pesantren Khoiro Ummah"/><span className="eyebrow" style={{color:'#b6d8f2'}}>Pondokku Studio</span><h1>Ruang redaksi yang lebih baik.</h1><p>Kelola berita, kegiatan, media dan prestasi pesantren dalam satu dashboard profesional.</p></section><section className="login-form"><div className="card"><span className="eyebrow">Akses redaksi</span><h1>Selamat datang</h1><p className="muted">Gunakan akun yang diberikan oleh administrator.</p>{message&&<div className="message err" role="alert">{message}</div>}<form onSubmit={signIn}><Field label="Email" value={email} onChange={setEmail} type="email"/><Field label="Kata sandi" value={password} onChange={setPassword} type="password"/><button className="primary" disabled={busy}>Masuk ke Studio</button></form><p className="muted"><a href="/">Kembali ke website</a></p></div></section></div>;
+ if(!actor)return <div className="login"><section className="login-visual"><img className="auth-logo" src="/images/logo-ponpes.png" alt="Logo Pondok Pesantren Khoiro Ummah"/><span className="eyebrow" style={{color:'#b6d8f2'}}>Pondokku Studio</span><h1>Ruang redaksi yang lebih baik.</h1><p>Kelola berita, kegiatan, media dan prestasi pesantren dalam satu dashboard profesional.</p></section><section className="login-form"><div className="card"><span className="eyebrow">Akses redaksi</span><h1>Selamat datang</h1><p className="muted">Masuk dengan akun redaksi terdaftar. Tidak ada pendaftaran publik.</p>
+ <div className="row" style={{marginBottom:18}}><button type="button" className={loginMode==='otp'?'primary':'outline'} disabled={busy} style={{width:'auto',flex:1}} onClick={()=>switchLogin('otp')}>Kode email</button><button type="button" className={loginMode==='password'?'primary':'outline'} disabled={busy} style={{width:'auto',flex:1}} onClick={()=>switchLogin('password')}>Kata sandi</button></div>
+ {message&&<div className={'message '+(error?'err':'')} role={error?'alert':'status'}>{message}</div>}
+ <form onSubmit={signIn}>
+ <div className="field"><label htmlFor="studio-login-email">Email</label><input id="studio-login-email" type="email" autoComplete="email" required disabled={busy||otpSent} value={otpSent?requestedEmail:email} onChange={e=>setEmail(e.target.value)} /></div>
+ {loginMode==='password'?<div className="field"><label htmlFor="studio-login-password">Kata sandi</label><input id="studio-login-password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/></div>:otpSent?<div className="field"><label htmlFor="studio-login-code">Kode dari email</label><input id="studio-login-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required disabled={busy} value={otp} onChange={e=>setOtp(e.target.value.replace(/[^0-9]/g,'').slice(0,6))}/></div>:null}
+ <button className="primary" disabled={busy}>{busy?'Memproses…':loginMode==='otp'&&!otpSent?'Kirim kode masuk':'Masuk ke Studio'}</button>
+ </form>{loginMode==='otp'&&otpSent&&<button type="button" className="outline" disabled={busy} onClick={()=>switchLogin('otp')}>Ganti email / minta kode baru</button>}
+ <p className="muted"><a href="/">Kembali ke website</a></p></div></section></div>;
  const allowedMenu=actor.role==='author'?menu.filter(x=>['dashboard','post','media'].includes(String(x[0]))):menu;
  const matching=docs.filter(d=>d.kind===screen&&(status==='all'||(status==='live'?!!d.published:!d.published))&&String(d.draft?.title||d.draft?.jenisLomba||'').toLowerCase().includes(filter.toLowerCase()));
  const postCount=docs.filter(d=>d.kind==='post').length,liveCount=docs.filter(d=>d.kind==='post'&&d.published).length;
