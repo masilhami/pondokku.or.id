@@ -6,10 +6,10 @@ import {isLiveHost} from '../lib/site-host';
 const site='https://www.pondokku.or.id';
 const brand='Pondok Pesantren Khoiro Ummah';
 const defaultTitle='Pondok Pesantren Khoiro Ummah Salem Brebes - Portal Resmi';
-const {title=defaultTitle,description='Portal resmi Pondok Pesantren Khoiro Ummah, Desa Bentar, Kecamatan Salem, Kabupaten Brebes. Menyajikan berita terkini, program pendidikan, pendaftaran santri baru, dan kegiatan pesantren.',image='/images/banner.png',canonical=site+Astro.url.pathname,article=false,author,publishedAt,midBanner=null,noindex=false}=Astro.props;
+const {title=defaultTitle,description='Portal resmi Pondok Pesantren Khoiro Ummah, Desa Bentar, Kecamatan Salem, Kabupaten Brebes. Menyajikan berita terkini, program pendidikan, pendaftaran santri baru, dan kegiatan pesantren.',image='/images/banner-og.jpg',canonical=site+Astro.url.pathname,article=false,author,publishedAt,midBanner=null,noindex=false}=Astro.props;
 const fullTitle=title===defaultTitle?title:title+' | Ponpes Khoiro Ummah';
-const shareImage=new URL(image||'/images/banner.png',site).href;
-const structured=article?{'@context':'https://schema.org','@type':'Article',headline:title,description,image:shareImage,mainEntityOfPage:canonical,...(author?{author:{'@type':'Person',name:author}}:{}),...(publishedAt?{datePublished:publishedAt}:{})}:{'@context':'https://schema.org','@type':'Organization',name:brand,url:site,logo:site+'/images/logo-ponpes.png'};
+const shareImage=new URL(image||'/images/banner-og.jpg',site).href;
+const structured=article?{'@context':'https://schema.org','@type':'Article',headline:title,description,image:shareImage,mainEntityOfPage:canonical,...(author?{author:{'@type':'Person',name:author}}:{}),...(publishedAt?{datePublished:publishedAt}:{})}:{'@context':'https://schema.org','@type':'Organization',name:brand,url:site,logo:site+'/images/logo-ponpes.png',address:{'@type':'PostalAddress',streetAddress:'Bentar, Salem',addressLocality:'Brebes',addressRegion:'Jawa Tengah',addressCountry:'ID'},contactPoint:{'@type':'ContactPoint',contactType:'pendaftaran santri baru',telephone:'+62-818-559-719',availableLanguage:'id'}};
 ---
 <!doctype html><html lang="id" class="h-full antialiased"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>

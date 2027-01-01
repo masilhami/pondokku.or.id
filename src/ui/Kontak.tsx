@@ -46,8 +46,8 @@ export default function KontakPage() {
           <div className="flex gap-4 items-start">
             <div className="p-3 bg-blue-50 text-[#0066ad] rounded-lg text-lg shrink-0"><FaPhoneAlt /></div>
             <div>
-              <h4 className="font-bold text-gray-900 text-sm md:text-base">Telepon / WhatsApp</h4>
-              <p className="text-xs md:text-sm text-gray-500 mt-0.5 font-semibold">Nomor resmi belum dicantumkan.</p>
+              <h4 className="font-bold text-gray-900 text-sm md:text-base">WhatsApp pendaftaran santri baru</h4>
+              <p className="text-xs md:text-sm text-gray-500 mt-0.5 font-semibold">Ustadz Razif Abdullah</p><a className="text-[#0066ad] underline text-sm font-semibold" href="https://wa.me/62818559719" target="_blank" rel="noopener noreferrer">+62 818-559-719</a>
             </div>
           </div>
         </div>

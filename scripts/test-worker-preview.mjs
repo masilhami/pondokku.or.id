@@ -23,6 +23,24 @@ try{
   assert.equal(admin.status,200);assert.match(await admin.text(),/noindex,nofollow/);
   console.log('PASS actual Worker '+host+': robots, admin');
  }
+ const psb=await mf.dispatchFetch('https://www.pondokku.or.id/pendaftaran');
+ assert.equal(psb.status,200);
+ const html=await psb.text();
+ assert.match(html,/Pendaftaran Santri Baru/);
+ assert.match(html,/https:\/\/www\.pondokku\.or\.id\/pendaftaran/);
+ assert.match(html,/Bentar, Salem, Brebes, Jawa Tengah, Indonesia/);
+ assert.match(html,/BreadcrumbList/);
+ assert.match(html,/Ustadz Razif Abdullah/);
+ assert.match(html,/https:\/\/wa\.me\/62818559719\?text=/);
+ assert.doesNotMatch(html,/Nama lengkap calon santri/);
+ for(const alias of ['psb','ppdb']){
+  const response=await mf.dispatchFetch('https://www.pondokku.or.id/'+alias,{redirect:'manual'});
+  assert.equal(response.status,301);
+  assert.equal(response.headers.get('Location'),'/pendaftaran');
+ }
+ const rejected=await mf.dispatchFetch('https://www.pondokku.or.id/api/psb/register',{method:'POST',headers:{origin:'https://www.pondokku.or.id','content-type':'application/json'},body:'{}'});
+ assert.equal(rejected.status,404);
+ console.log('PASS PSB public info, WA number, no intake form, aliases, SEO');
  const apex=await mf.dispatchFetch('https://pondokku.or.id/blog/berita?from=lama',{redirect:'manual'});
  assert.equal(apex.status,308);assert.equal(apex.headers.get('Location'),'https://www.pondokku.or.id/blog/berita?from=lama');
  console.log('PASS apex redirects to canonical www with path and query');

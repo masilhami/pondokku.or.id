@@ -1,0 +1,67 @@
+---
+import Public from '../layouts/Public.astro';
+import {FaArrowRight,FaMapMarkerAlt,FaCheckCircle,FaBookOpen,FaUniversity,FaClipboardList,FaWhatsapp} from 'react-icons/fa';
+const title='Pendaftaran Santri Baru di Salem, Brebes';
+const description='Pendaftaran santri baru Pondok Pesantren Khoiro Ummah di Bentar, Salem, Brebes, Jawa Tengah. Hubungi panitia PSB melalui WhatsApp untuk informasi jadwal dan persyaratan.';
+const canonical='https://www.pondokku.or.id/pendaftaran';
+// Only populate with a number confirmed by the school's operator.
+const whatsapp='62818559719';
+const contactName='Ustadz Razif Abdullah';
+const contactNumber='+62 818-559-719';
+const whatsappUrl=whatsapp?'https://wa.me/'+whatsapp+'?text='+encodeURIComponent('Assalamu’alaikum, saya ingin menanyakan informasi pendaftaran santri baru Pondok Pesantren Khoiro Ummah. Terima kasih.'):'';
+const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Beranda',item:'https://www.pondokku.or.id/'},{'@type':'ListItem',position:2,name:'Pendaftaran Santri Baru',item:canonical}]};
+---
+<Public title={title} description={description} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs)} />
+  <div class="max-w-[1200px] mx-auto px-4 pt-5 pb-12 sm:pt-7">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-5">
+      <a class="hover:text-[#0066ad]" href="/">Beranda</a><span aria-hidden="true">/</span><span class="text-slate-800 font-semibold" aria-current="page">Pendaftaran santri baru</span>
+    </nav>
+    <section class="relative isolate overflow-hidden rounded-2xl bg-[#07385d] text-white px-6 sm:px-12 py-10 sm:py-14 shadow-xl">
+      <div aria-hidden="true" class="absolute -right-20 -top-32 h-[340px] w-[340px] rounded-full bg-[#147bba]/30 blur-3xl"></div>
+      <div aria-hidden="true" class="absolute right-4 bottom-0 w-52 h-52 rounded-full bg-[#20b9d8]/15 blur-3xl"></div>
+      <div class="relative max-w-[760px]">
+        <p class="inline-flex gap-2 items-center bg-white/10 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/90"><FaUniversity aria-hidden="true" /> Penerimaan santri baru</p>
+        <h1 class="mt-5 text-[2rem] sm:text-[3rem] font-extrabold tracking-tight leading-tight">Pendaftaran Santri Baru<br/><span class="text-[#a6e4ff]">Pondok Pesantren Khoiro Ummah</span></h1>
+        <p class="mt-5 text-base sm:text-lg text-white/90 leading-relaxed max-w-[600px]">Mulai langkah pendidikan di lingkungan pesantren. Temukan informasi pendaftaran dan persiapkan kebutuhan calon santri bersama orang tua atau wali.</p>
+        <p class="mt-5 flex items-start gap-2 text-sm text-white/80"><FaMapMarkerAlt className="mt-0.5 shrink-0" aria-hidden="true"/> Bentar, Salem, Brebes, Jawa Tengah, Indonesia</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-lg bg-[#167b45] text-white px-5 py-3.5 text-sm font-bold hover:bg-[#116435] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><FaWhatsapp aria-hidden="true"/> Daftar via WhatsApp <FaArrowRight aria-hidden="true"/></a>
+          <a href="/profil" class="inline-flex items-center gap-2 rounded-lg bg-[#195a84] px-5 py-3.5 text-sm font-semibold hover:bg-[#2379ac]">Kenali pesantren <FaBookOpen aria-hidden="true"/></a>
+        </div>
+      </div>
+    </section>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px] mt-8">
+      <section id="pendaftaran" class="min-w-0 rounded-2xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-slate-200 scroll-mt-36">
+        <span class="text-xs font-bold tracking-widest text-[#0066ad]">LANGKAH AWAL</span>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-2 text-slate-900">Pendaftaran melalui WhatsApp</h2>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed mt-3">Ayah dan Bunda dapat menghubungi panitia PSB untuk menanyakan jenjang pendidikan, jadwal, persyaratan, biaya, serta tahapan pendaftaran resmi. Informasi tersebut mengikuti ketentuan resmi pesantren.</p>
+        <div class="mt-6 rounded-xl bg-[#eaf7ef] p-5 sm:p-6">
+  <div class="flex items-start gap-3"><FaWhatsapp className="text-[#147b47] text-3xl shrink-0" aria-hidden="true"/><article><h3 class="font-bold text-lg text-[#145c38]">Hubungi panitia PSB</h3><p class="font-bold text-slate-900 mt-2">{contactName}</p><p class="text-sm text-slate-700 font-semibold mt-0.5">{contactNumber}</p><p class="text-sm text-slate-700 leading-relaxed mt-2">Tanyakan proses penerimaan santri baru dan informasi yang masih diperlukan. Jangan mengirim dokumen pribadi atau melakukan pembayaran sebelum panitia memberikan arahan resmi.</p></article></div>
+  {whatsappUrl?<a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex items-center justify-center gap-2 w-full sm:w-auto rounded-xl bg-[#158044] px-5 py-3.5 text-white text-sm font-bold hover:bg-[#116535] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#158044]"><FaWhatsapp aria-hidden="true"/> Daftar via WhatsApp <FaArrowRight aria-hidden="true"/></a>:<p class="mt-4 text-sm font-semibold text-slate-700">Nomor WhatsApp resmi panitia akan dicantumkan setelah dikonfirmasi. <a href="/kontak" class="underline text-[#0066ad]">Lihat informasi kontak</a>.</p>}
+</div>
+        <h2 class="text-xl font-bold mt-9 text-slate-900">Langkah pendaftaran</h2>
+        <ol class="mt-7 space-y-5">
+          <li class="flex gap-4"><span class="shrink-0 w-10 h-10 grid place-content-center rounded-lg bg-blue-50 text-[#0066ad] font-bold">1</span><article><h3 class="font-bold text-slate-900">Kenali pesantren</h3><p class="text-sm text-slate-600 mt-1 leading-relaxed">Baca profil dan informasi pendidikan yang tersedia sebelum menentukan pilihan.</p><a href="/profil" class="text-[#0066ad] font-semibold text-sm mt-2 inline-block">Baca profil →</a></article></li>
+          <li class="flex gap-4"><span class="shrink-0 w-10 h-10 grid place-content-center rounded-lg bg-blue-50 text-[#0066ad] font-bold">2</span><article><h3 class="font-bold text-slate-900">Persiapkan informasi</h3><p class="text-sm text-slate-600 mt-1 leading-relaxed">Diskusikan dengan orang tua atau wali mengenai kesiapan belajar dan rencana masuk; siapkan pertanyaan sebelum menghubungi panitia.</p></article></li>
+          <li class="flex gap-4"><span class="shrink-0 w-10 h-10 grid place-content-center rounded-lg bg-blue-50 text-[#0066ad] font-bold">3</span><article><h3 class="font-bold text-slate-900">Ikuti arahan panitia</h3><p class="text-sm text-slate-600 mt-1 leading-relaxed">Hubungi panitia melalui WhatsApp resmi dan ikuti arahan pendaftaran yang diberikan.</p><a href="/pengumuman" class="text-[#0066ad] font-semibold text-sm mt-2 inline-block">Lihat pengumuman →</a></article></li>
+        </ol>
+      </section>
+      <aside class="space-y-5">
+        <article class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+          <FaClipboardList className="text-[#0066ad] text-xl" aria-hidden="true"/>
+          <h2 class="text-lg font-bold text-slate-900 mt-3">Informasi yang perlu diketahui</h2>
+          <ul class="space-y-3 text-sm text-slate-600 leading-relaxed mt-4">
+            {['Jadwal dan periode penerimaan','Jenjang atau program yang tersedia','Persyaratan dan tahapan seleksi','Informasi biaya pendidikan resmi'].map(item=><li class="flex items-start gap-2"><FaCheckCircle className="text-[#0066ad] mt-0.5 shrink-0" aria-hidden="true"/><span>{item}</span></li>)}
+          </ul>
+          <p class="text-xs text-slate-500 leading-relaxed mt-4">Pastikan informasi tersebut berasal dari pihak pesantren. Hindari mengirim dokumen pribadi atau pembayaran ke kontak yang belum terverifikasi.</p>
+        </article>
+        <article class="rounded-2xl bg-blue-50 p-6">
+          <h2 class="font-bold text-slate-900 text-lg">Lokasi pesantren</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Pondok Pesantren Khoiro Ummah<br/>Bentar, Salem, Brebes, Jawa Tengah, Indonesia</p>
+          <a href="/kontak" class="inline-flex items-center gap-2 mt-4 text-[#0066ad] text-sm font-bold">Lihat halaman kontak <FaArrowRight aria-hidden="true"/></a>
+        </article>
+      </aside>
+    </div>
+  </div>
+</Public>

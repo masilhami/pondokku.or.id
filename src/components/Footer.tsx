@@ -10,6 +10,7 @@ export default function Footer() {
   // 1. Edit Menu Jelajahi Situs (Kolom Tengah)
   const quickLinks = [
     { name: "Profil Pesantren", href: "/profil" },
+    { name: "Pendaftaran Santri Baru", href: "/pendaftaran" },
     { name: "Visi & Misi", href: "/profil/visi-misi" },
     { name: "Ustaz & Pengasuh", href: "/guru-staf" },
     { name: "Galeri Kegiatan", href: "/galeri" },
@@ -43,7 +44,7 @@ export default function Footer() {
         
         {/* Kolom Kiri: Logo & Deskripsi Instansi Pesantren */}
         <div className="md:col-span-5 space-y-4">
-          <img src="/images/logo-ponpes.png" alt="Logo Pondok Pesantren Khoiro Ummah" className="h-8 md:h-10" />
+          <img src="/images/logo-ponpes-960.webp" width={960} height={219} alt="Logo Pondok Pesantren Khoiro Ummah" className="h-8 md:h-10 w-auto" />
           <p className="text-xs text-gray-500 leading-relaxed max-w-[400px]">
             Portal berita dan informasi resmi Pondok Pesantren Khoiro Ummah. Alamat: Desa Bentar, Kecamatan Salem, Kabupaten Brebes, Jawa Tengah. Menyajikan kabar terkini seputar kegiatan pesantren, prestasi santri, program dakwah, dan pengumuman penting secara akurat.
           </p>

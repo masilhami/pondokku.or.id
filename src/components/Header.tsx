@@ -48,6 +48,7 @@ export default function Header({midBannerData=null}: {midBannerData?:any}) {
   const categories = [
     { name: "Beranda", href: "/", icon: <FaHome /> },
     { name: "Profil Pesantren", href: "/profil", icon: <FaUniversity /> },
+    { name: "Pendaftaran PSB", href: "/pendaftaran", icon: <FaBookOpen /> },
     { name: "Visi & Misi", href: "/profil/visi-misi", icon: <FaUniversity /> },
     { name: "Ustaz & Pengasuh", href: "/guru-staf", icon: <FaRegUser /> },
     { name: "Prestasi Santri", href: "/prestasi", icon: <FaAward /> },
@@ -62,7 +63,7 @@ export default function Header({midBannerData=null}: {midBannerData?:any}) {
   // =========================================================
   const kilasDaerah = [
     { name: "Tahfidzul Qur'an", href: "/search?q=tahfidz" },
-    { name: "Pendaftaran PSB", href: "/search?q=psb" },
+    { name: "Pendaftaran PSB", href: "/pendaftaran" },
     { name: "Dirasah Islamiyah", href: "/search?q=dirasah" },
     { name: "Kajian Sunnah", href: "/search?q=kajian" },
     { name: "Salem & Brebes", href: "/search?q=brebes" }
@@ -136,7 +137,7 @@ export default function Header({midBannerData=null}: {midBannerData?:any}) {
               className="flex-1 md:flex-initial flex items-center justify-center md:justify-start px-2 hover:opacity-90 transition-opacity"
             >
               <img 
-                src="/images/logo-ponpes.png" 
+                src="/images/logo-ponpes-960.webp" width={960} height={219} 
                 alt="Logo Pondok Pesantren Khoiro Ummah" 
                 className="h-11 sm:h-12 md:h-12 lg:h-13 w-auto max-w-[240px] sm:max-w-[300px] md:max-w-[320px] object-contain cursor-pointer drop-shadow-2xs" 
               />
