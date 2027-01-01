@@ -388,11 +388,11 @@ export default function Header({midBannerData=null}: {midBannerData?:any}) {
                 {[
                   {src: 'belajar-kelas', alt: 'Santri mengikuti kegiatan belajar di ruang kelas', position: '50% 57%', width:640,height:359},
                   {src: 'kajian', alt: 'Suasana kajian bersama di pesantren', position: '50% 58%', width:640,height:360},
-                  {src: 'belajar-bersama', alt: 'Santri belajar bersama dengan buku catatan', position: '47% 57%', width:640,height:480},
+                  {src: 'kajian-utama', alt: 'Dokumentasi kajian umum bersama para ustaz di Pondok Pesantren Khoiro Ummah', position: '50% 87%', width:900,height:506, featured:true},
                   {src: 'kegiatan-bersama', alt: 'Dokumentasi kegiatan bersama santri', position: '50% 50%', width:640,height:480},
                   {src: 'kegiatan-panggung', alt: 'Santri mengikuti kegiatan di panggung pesantren', position: '50% 53%', width:640,height:480},
                 ].map((photo,index)=>(
-                  <div key={photo.src} className="relative h-full min-w-0 flex-1" style={index===0?undefined:{marginLeft:'-3.8%',maskImage:'linear-gradient(to right, transparent 0%, #000 23%, #000 100%)',WebkitMaskImage:'linear-gradient(to right, transparent 0%, #000 23%, #000 100%)'}}>
+                  <div key={photo.src} className="relative h-full min-w-0 flex-1" style={{...(photo.featured?{flex:2.1}:{}),...(index===0?{}:{marginLeft:'-3.8%',WebkitMaskImage:'linear-gradient(to right, transparent 0%, #000 '+(photo.featured?'15%':'26%')+', #000 100%)',maskImage:'linear-gradient(to right, transparent 0%, #000 '+(photo.featured?'15%':'26%')+', #000 100%)'})}}>
                     <img src={'/images/aktivitas-santri/'+photo.src+'.webp'} alt={photo.alt} width={photo.width} height={photo.height} decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{objectPosition:photo.position}} />
                   </div>
                 ))}
