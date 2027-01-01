@@ -377,31 +377,11 @@ export default function BlogDetailPage({article,slug,allPosts,leftAd,rightAd}: {
       <div className="flex flex-col lg:flex-row gap-6 w-full relative items-start">
         <div className="flex-1 min-w-0 space-y-4">
           {/* Breadcrumb */}
-          <nav
-            aria-label="Breadcrumb"
-            className="w-full bg-[#f6f6f6] border border-gray-200 flex items-stretch text-[11px] h-7 select-none overflow-hidden font-sans"
-          >
-            <Link
-              href="/"
-              className="bg-[#0066ad] text-white flex items-center pl-4 pr-6 font-medium hover:bg-[#005596] transition-colors relative z-30
-                after:content-[''] after:absolute after:top-0 after:right-0 after:translate-x-full
-                after:border-t-[14px] after:border-t-transparent after:border-b-[14px] after:border-b-transparent
-                after:border-l-[10px] after:border-l-[#0066ad]"
-            >
-              Home
-            </Link>
-
-            <span
-              className="bg-[#5ca2df] text-white flex items-center pl-7 pr-6 font-medium relative z-20
-                after:content-[''] after:absolute after:top-0 after:right-0 after:translate-x-full
-                after:border-t-[14px] after:border-t-transparent after:border-b-[14px] after:border-b-transparent
-                after:border-l-[10px] after:border-l-[#5ca2df]"
-            >
-              Blog
-            </span>
-
-            <span className="bg-[#d2e5f5] text-[#0066ad] flex items-center pl-7 pr-4 font-normal truncate">
-              {article.category?.title || "Artikel"}
+          <nav aria-label="Breadcrumb" className="article-breadcrumb">
+            <Link href="/" className="article-crumb article-crumb-home">Home</Link>
+            <span className="article-crumb article-crumb-blog">Blog</span>
+            <span className="article-crumb article-crumb-category">
+              <span className="min-w-0 truncate">{article.category?.title || "Artikel"}</span>
             </span>
           </nav>
 
