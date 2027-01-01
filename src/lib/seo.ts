@@ -15,6 +15,13 @@ const descriptions:Record<string,string>={
  '/search':'Cari berita, artikel, kajian dan informasi kegiatan Pondok Pesantren Khoiro Ummah di portal Pondokku.'
 };
 function clean(value:unknown):string{return typeof value==='string'?value.trim().replace(/\s+/g,' '):'';}
+export function editorialSnippet(value:unknown, max=160){
+ const text=clean(value);
+ if(text.length<=max)return text;
+ const cut=text.slice(0,max-1);
+ const boundary=cut.lastIndexOf(' ');
+ return (boundary>max/2?cut.slice(0,boundary):cut).trimEnd()+'…';
+}
 export function pageSeo(path:string, title:string, page?:{seoTitle?:unknown;seoDescription?:unknown}, explicitDescription?:string){
  const baseTitle=clean(page?.seoTitle)||clean(title)||homeTitle;
  const description=clean(explicitDescription)||clean(page?.seoDescription)||descriptions[path]||descriptions['/'];

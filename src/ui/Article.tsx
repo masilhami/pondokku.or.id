@@ -18,6 +18,7 @@ import { urlFor } from "@/lib/media";
 import {getYoutubeId} from "@/lib/social-embed";
 import SocialEmbed from "@/components/SocialEmbed";
 import {safeLink} from "@/lib/validate";
+import {editorialSnippet} from "@/lib/seo";
 
 import {
   FaThumbsUp,
@@ -131,10 +132,7 @@ function getArticleDescription(article: any): string {
         .join(" ")
     : "";
 
-  return (summary || bodyText || article.title || "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 160);
+  return editorialSnippet(summary || bodyText || article.title || "");
 }
 
 function getValidDate(dateString?: string): Date | null {
@@ -188,7 +186,7 @@ function formatDate(dateString?: string): string {
 // Metadata khusus setiap artikel untuk preview share.
 export function articleMetadata(article:any,slug:string) {
   const title = article.seoTitle || article.title || "Artikel";
-  const description = article.seoDescription || getArticleDescription(article);
+  const description = editorialSnippet(article.seoDescription) || getArticleDescription(article);
   const articleUrl = getArticleUrl(slug);
   const imageUrl = getShareImage(article);
   const publishedDate = getValidDate(article.publishedAt);

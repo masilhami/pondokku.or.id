@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pageSeo,structuredData,homeTitle,siteUrl} from '../src/lib/seo.ts';
+import {pageSeo,structuredData,homeTitle,siteUrl,editorialSnippet} from '../src/lib/seo.ts';
 test('indexable pages have specific unique descriptions and titles without repeated brand',()=>{
  const pages=['/','/profil','/profil/visi-misi','/guru-staf','/prestasi','/kontak','/galeri','/agenda'];
  const desc=pages.map(path=>pageSeo(path,path==='/'?homeTitle:'Page').description);
@@ -22,4 +22,10 @@ test('educational organization, website and article entities share stable IDs an
 test('omit unknown author/date instead of inventing them',()=>{
  const a=structuredData({title:'Test',description:'Deskripsi',image:siteUrl+'/images/banner-og.jpg',canonical:siteUrl+'/blog/test',article:true,publishedAt:'invalid'})['@graph'].find(x=>x['@type']==='Article');
  assert.equal(a.author,undefined);assert.equal(a.datePublished,undefined);
+});
+
+test('metadata snippets break at word boundaries and preserve short authored text',()=>{
+ assert.equal(editorialSnippet('  Kalimat   singkat.  '),'Kalimat singkat.');
+ const source='Pendidikan yang baik membantu keluarga dan masyarakat untuk belajar bersama dan saling mendukung dalam kehidupan sehari-hari di lingkungan pesantren yang aman.';
+ const result=editorialSnippet(source,70);assert.ok(result.length<=70);assert.equal(result.at(-1),'…');assert.ok(source.startsWith(result.slice(0,-1)+' '));
 });
