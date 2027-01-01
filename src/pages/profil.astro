@@ -5,4 +5,4 @@ import {loadSite} from "../lib/content";
 import CmsPage from "../ui/CmsPage";
 const data=await loadSite();const page=data.pages.find(p=>p.slug==="profil");
 ---
-<Public title="Profil Pesantren" midBanner={data.midBanner}>{page?<CmsPage page={page}/>:<Content/>}</Public>
+<Public title="Profil Pesantren" midBanner={data.midBanner} pageSeoData={page}>{page?<CmsPage page={page}/>:<Content/>}</Public>

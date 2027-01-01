@@ -17,13 +17,14 @@ function formatGoogleDate(dateString: string) {
   });
 }
 
-export default function SearchResultsContent({queryParam,results}: {queryParam:string;results:any[]}) {
+export default function SearchResultsContent({queryParam,results,heading="Pencarian berita"}: {queryParam:string;results:any[];heading?:string}) {
  const loading=false;
  return (
     // PERBAIKAN UTAMA: Mengubah bg menjadi gray-50/50 lembut dan menambahkan padding atas-bawah yang ideal
-    <main className="w-full bg-white min-h-screen py-8 font-sans text-gray-900 selection:bg-blue-100">
+    <section className="w-full bg-white min-h-screen py-8 font-sans text-gray-900 selection:bg-blue-100">
       {/* PERBAIKAN UTAMA: Mengunci batas kolom dengan max-w-[1200px] dan px-4/md:px-6 agar posisinya sejajar lurus dengan Logo & Navbar */}
       <div className="max-w-[1200px] mx-auto px-4 md:px-6">
+        <h1 className="sr-only">{heading}</h1>
         
         {/* SECTION 1: STATS BAR HASIL PENCARIAN (ALA GOOGLE) */}
         {queryParam && !loading && (
@@ -114,7 +115,7 @@ export default function SearchResultsContent({queryParam,results}: {queryParam:s
 
         </div>
       </div>
-    </main>
+    </section>
   );
 }
 

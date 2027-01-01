@@ -16,6 +16,7 @@ interface NewsItem {
 
 interface PhotoAndNewsListProps {
   posts: NewsItem[];
+  gallery?: boolean;
 }
 
 function timeAgo(dateString?: string) {
@@ -31,7 +32,7 @@ function timeAgo(dateString?: string) {
   return past.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
 }
 
-export default function PhotoAndNewsList({ posts }: PhotoAndNewsListProps) {
+export default function PhotoAndNewsList({ posts, gallery=false }: PhotoAndNewsListProps) {
   const hasPosts = posts && posts.length > 0;
 
   // Mengambil 2 berita pertama dari prop posts yang tersedia
@@ -46,9 +47,7 @@ export default function PhotoAndNewsList({ posts }: PhotoAndNewsListProps) {
           SEKSI A: POSTINGAN TERBARU (GRID 2 KOLOM)
           ========================================================= */}
       <div>
-        <h3 className="text-sm font-bold text-red-600 border-b pb-2 mb-4 flex items-center gap-2">
-          Postingan <span className="text-gray-900">Terbaru</span>
-        </h3>
+        {gallery?<h1 className="text-sm font-bold text-red-600 border-b pb-2 mb-4 flex items-center gap-2">Galeri <span className="text-gray-900">Kegiatan</span></h1>:<h3 className="text-sm font-bold text-red-600 border-b pb-2 mb-4 flex items-center gap-2">Postingan <span className="text-gray-900">Terbaru</span></h3>}
         
         {!hasPosts ? (
           <p className="text-xs text-gray-400 italic">Belum ada postingan terbaru tambahan.</p>

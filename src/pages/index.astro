@@ -13,6 +13,7 @@ const data=await loadSite();
 Astro.response.headers.set('Cache-Control','public,max-age=30,s-maxage=60');
 ---
 <Public midBanner={data.midBanner}>
+<h1 class="sr-only">Pondok Pesantren Khoiro Ummah, Bentar, Salem, Brebes</h1>
 <div class="w-full max-w-[1200px] mx-auto px-4 mt-6 space-y-6 pb-12">
  <div class="flex flex-col lg:flex-row gap-4 w-full items-stretch"><div class="flex-1 min-w-0"><NewsHighlights highlightData={data.highlight} client:load/></div><div class="w-full lg:w-[300px] shrink-0"><SidebarSlideshow slides={data.slides} client:load/></div></div>
  <div class="flex flex-col lg:flex-row gap-4 w-full relative">
