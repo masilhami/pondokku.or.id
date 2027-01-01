@@ -27,9 +27,7 @@ export default function NewsHighlights({ highlightData }: NewsHighlightsProps) {
   const allPosts = highlightData?.posts || [];
   const [startIndex, setStartIndex] = useState(0);
   const [paused,setPaused]=useState(false);
-  const [hovered,setHovered]=useState(false);
   const [focused,setFocused]=useState(false);
-  const [reduceMotion,setReduceMotion]=useState(false);
   const [hidden,setHidden]=useState(false);
   const totalPosts = allPosts.length;
   const safeIndex=totalPosts?startIndex%totalPosts:0;
@@ -37,22 +35,20 @@ export default function NewsHighlights({ highlightData }: NewsHighlightsProps) {
   const activeKeyword=activePost?.title||highlightData?.title||"Topik Pilihan";
   const currentPosts=activePost?[activePost]:[];
   useEffect(()=>{
-    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update=()=>setReduceMotion(motion.matches);
     const visibility=()=>setHidden(document.hidden);
-    update();visibility();motion.addEventListener('change',update);document.addEventListener('visibilitychange',visibility);
-    return ()=>{motion.removeEventListener('change',update);document.removeEventListener('visibilitychange',visibility)};
+    visibility();document.addEventListener('visibilitychange',visibility);
+    return ()=>document.removeEventListener('visibilitychange',visibility);
   },[]);
   useEffect(()=>{
-    if(totalPosts<=1||paused||hovered||focused||reduceMotion||hidden)return;
+    if(totalPosts<=1||paused||focused||hidden)return;
     const timer=window.setTimeout(()=>setStartIndex(i=>nextHighlight(i,totalPosts)),5000);
     return ()=>window.clearTimeout(timer);
-  },[totalPosts,paused,hovered,focused,reduceMotion,hidden,startIndex]);
+  },[totalPosts,paused,focused,hidden,startIndex]);
   const handlePrev=()=>setStartIndex(i=>nextHighlight(i,totalPosts,-1));
   const handleNext=()=>setStartIndex(i=>nextHighlight(i,totalPosts,1));
 
   return (
-    <div className="border border-gray-200 rounded-xl flex overflow-hidden shadow-sm h-[180px] bg-white relative w-full select-none" role="region" aria-label="Topik Pilihan" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
+    <div className="border border-gray-200 rounded-xl flex overflow-hidden shadow-sm h-[180px] bg-white relative w-full select-none" role="region" aria-label="Topik Pilihan">
       
       {/* =========================================================
           SISI KIRI: SLIDER TOPIK PILIHAN (WARNA BIRU CLIP PATH TRIBUN)
@@ -66,7 +62,7 @@ export default function NewsHighlights({ highlightData }: NewsHighlightsProps) {
         </div>
         
         <div className="pr-6 mb-2">
-          <p className="text-xs md:text-sm font-serif italic font-medium leading-snug line-clamp-2 text-blue-50 transition-all duration-300">
+          <p className="text-xs md:text-sm font-serif italic font-medium leading-snug line-clamp-2 text-blue-50 transition-all duration-300 motion-reduce:transition-none">
             {activeKeyword}
           </p>
         </div>
@@ -79,7 +75,7 @@ export default function NewsHighlights({ highlightData }: NewsHighlightsProps) {
             allPosts.map((_, idx) => (
               <span 
                 key={idx} 
-                className={`rounded-full transition-all duration-300 block ${
+                className={`rounded-full transition-all duration-300 motion-reduce:transition-none block ${
                   idx === safeIndex ? 'w-2 h-2 bg-white' : 'w-1.5 h-1.5 bg-white/40'
                 }`}
               />
@@ -96,9 +92,9 @@ export default function NewsHighlights({ highlightData }: NewsHighlightsProps) {
         {currentPosts.length === 0 ? (
           <p className="text-xs text-gray-400 italic">Belum ada berita di topik ini.</p>
         ) : (
-          <div className="w-full flex gap-6" aria-live={paused||focused||reduceMotion?"polite":"off"}>
+          <div className="w-full flex gap-6" aria-live={paused||focused?"polite":"off"} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
             {currentPosts.map((post, idx) => (
-              <div key={post.slug || idx} className="flex-1 w-full flex gap-3 min-w-0 items-center group animate-fadeIn">
+              <div key={post.slug || idx} className="flex-1 w-full flex gap-3 min-w-0 items-center group animate-fadeIn motion-reduce:animate-none">
                 
                 {/* Thumbnail Gambar Berita */}
                 <Link href={`/blog/${post.slug}`} className="w-24 h-24 bg-gray-100 rounded-xl overflow-hidden shrink-0 block relative shadow-sm border border-gray-100">
@@ -145,7 +141,7 @@ export default function NewsHighlights({ highlightData }: NewsHighlightsProps) {
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
           </button>
-          {totalPosts>1&&!reduceMotion&&<button type="button" onClick={()=>setPaused(p=>!p)} aria-label={paused?'Putar topik otomatis':'Jeda topik otomatis'} title={paused?'Putar otomatis':'Jeda otomatis'} className="w-7 h-7 border border-gray-200 rounded-full flex items-center justify-center bg-white shadow-sm hover:bg-gray-50 text-gray-500 hover:text-[#0b74b6]">
+          {totalPosts>1&&<button type="button" onClick={()=>setPaused(p=>!p)} aria-label={paused?'Putar topik otomatis':'Jeda topik otomatis'} title={paused?'Putar otomatis':'Jeda otomatis'} className="w-7 h-7 border border-gray-200 rounded-full flex items-center justify-center bg-white shadow-sm hover:bg-gray-50 text-gray-500 hover:text-[#0b74b6]">
             {paused?<svg aria-hidden="true" className="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3l8 5-8 5z"/></svg>:<svg aria-hidden="true" className="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>}
           </button>}
         </div>
