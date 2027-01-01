@@ -1,4 +1,5 @@
 import { db } from './db';
+import {chooseHighlights} from './highlights';
 export async function loadSite() {
  const rows=await db()`select id,kind,published from cms_document where published is not null order by updated_at desc,id`;
  const docs=rows.map(r=>({...r.published,_id:r.id,kind:r.kind}));
@@ -8,7 +9,7 @@ export async function loadSite() {
   return {...d,category:cat,categoryTitle:cat?.title||'',excerpt:(d.summary||[]).join(' ')||textOf(d.body).slice(0,220)}
  }).sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0)||a._id.localeCompare(b._id));
  const cat=categories.find(d=>d.isHighlight);
- const highlight=cat?{...cat,posts:posts.filter(p=>p.categoryId===cat._id).slice(0,2)}:null;
+ const highlight={...(cat||{title:'Topik Pilihan'}),posts:chooseHighlights(posts,cat?._id)};
  const ad=(placement:string)=>docs.find(d=>d.kind==='iklan'&&d.placement===placement&&d.isActive!==false)||null;
  const slides=docs.filter(d=>d.kind==='slideshow'&&d.isActive===true).sort((a,b)=>(a.order??999999)-(b.order??999999));
  const achievements=docs.filter(d=>d.kind==='prestasi').sort((a,b)=>(b.tanggalLomba||'').localeCompare(a.tanggalLomba||''));
