@@ -4,7 +4,7 @@ import { useRef, useEffect, useState } from 'react';
 import { 
   FaSearch, FaYoutube, FaFacebook, FaInstagram, FaTwitter, FaTiktok, 
   FaRegUser, FaAngleLeft, FaAngleRight, FaTimes, FaHome, FaUniversity, 
-  FaBullhorn, FaBookOpen, FaImages, FaPhoneAlt, FaCalendarAlt, FaAward, FaChevronRight 
+  FaBullhorn, FaBookOpen, FaImages, FaPhoneAlt, FaCalendarAlt, FaAward, FaChevronRight, FaArrowRight 
 } from 'react-icons/fa';
 import { HiOutlineNewspaper, HiMenuAlt1 } from 'react-icons/hi';
 import Link from "@/components/Link";
@@ -383,21 +383,33 @@ export default function Header({midBannerData=null}: {midBannerData?:any}) {
               </a>
             </div>
           ) : (
-            <div className="w-full bg-white p-2 md:p-2.5 rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.1)]">
-              <div className="relative isolate flex w-full h-[120px] lg:h-[140px] overflow-hidden rounded-xl bg-slate-100" role="group" aria-label="Dokumentasi aktivitas santri Pondok Pesantren Khoiro Ummah">
+            <figure className="w-full m-0 rounded-2xl overflow-hidden bg-[#082f4f] shadow-[0_10px_30px_rgba(8,47,79,0.20)] ring-1 ring-[#0a4066]/10">
+              <div className="relative isolate flex w-full h-[156px] lg:h-[188px] overflow-hidden bg-[#102f48]" role="group" aria-label="Dokumentasi aktivitas santri Pondok Pesantren Khoiro Ummah">
                 {[
-                  {src: 'belajar-kelas', alt: 'Santri mengikuti kegiatan belajar di ruang kelas', position: '50% 57%', width:640,height:359},
-                  {src: 'kajian', alt: 'Suasana kajian bersama di pesantren', position: '50% 58%', width:640,height:360},
-                  {src: 'kajian-utama', alt: 'Dokumentasi kajian umum bersama para ustaz di Pondok Pesantren Khoiro Ummah', position: '50% 87%', width:900,height:506, featured:true},
-                  {src: 'kegiatan-bersama', alt: 'Dokumentasi kegiatan bersama santri', position: '50% 50%', width:640,height:480},
-                  {src: 'kegiatan-panggung', alt: 'Santri mengikuti kegiatan di panggung pesantren', position: '50% 53%', width:640,height:480},
+                  {src: 'belajar-kelas', alt: 'Santri mengikuti kegiatan belajar di ruang kelas', position: '43% 65%', width:640,height:359},
+                  {src: 'kajian', alt: 'Suasana kajian bersama di pesantren', position: '60% 65%', width:640,height:360},
+                  {src: 'kajian-utama', alt: 'Dokumentasi kajian umum bersama para ustaz di Pondok Pesantren Khoiro Ummah', position: '50% 77%', width:900,height:506, featured:true},
+                  {src: 'kegiatan-bersama', alt: 'Dokumentasi kegiatan bersama santri', position: '50% 56%', width:640,height:480},
+                  {src: 'kegiatan-panggung', alt: 'Santri mengikuti kegiatan di panggung pesantren', position: '54% 58%', width:640,height:480},
                 ].map((photo,index)=>(
-                  <div key={photo.src} className="relative h-full min-w-0 flex-1" style={{...(photo.featured?{flex:2.1}:{}),...(index===0?{}:{marginLeft:'-3.8%',WebkitMaskImage:'linear-gradient(to right, transparent 0%, #000 '+(photo.featured?'15%':'26%')+', #000 100%)',maskImage:'linear-gradient(to right, transparent 0%, #000 '+(photo.featured?'15%':'26%')+', #000 100%)'})}}>
+                  <div key={photo.src} className="relative h-full min-w-0 flex-1"
+                    style={{...(photo.featured?{flex:2.5}:{}),...(index===0?{}:{marginLeft:'-2.7%',WebkitMaskImage:'linear-gradient(to right, transparent 0px, #000 34px)',maskImage:'linear-gradient(to right, transparent 0px, #000 34px)'})}}>
                     <img src={'/images/aktivitas-santri/'+photo.src+'.webp'} alt={photo.alt} width={photo.width} height={photo.height} decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{objectPosition:photo.position}} />
                   </div>
                 ))}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#082f4f]/50 via-transparent to-[#082f4f]/12"></div>
               </div>
-            </div>
+              <figcaption className="flex min-h-[44px] items-center justify-between gap-4 px-5 sm:px-6 py-2.5 bg-gradient-to-r from-[#082f4f] via-[#0a4a73] to-[#082f4f] text-white">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white/10 text-[#a8ddfa]"><FaImages aria-hidden="true" className="text-sm"/></span>
+                  <div className="min-w-0 flex items-baseline flex-wrap gap-x-3">
+                    <span className="text-sm font-bold tracking-wide whitespace-nowrap">Lensa Pesantren</span>
+                    <span className="hidden lg:inline text-xs text-sky-100/85">Dokumentasi kegiatan santri Khoiro Ummah</span>
+                  </div>
+                </div>
+                <Link href="/galeri" className="inline-flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Lihat galeri <FaArrowRight aria-hidden="true" className="text-[10px]"/></Link>
+              </figcaption>
+            </figure>
           )}
         </div>
       </div>
