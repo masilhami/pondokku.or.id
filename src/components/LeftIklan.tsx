@@ -19,6 +19,17 @@ function getSanityImageUrl(imageSource: any): string | null {
 
 export default function LeftIklan({ isSticky = false, adsData = null }: LeftIklanProps) {
   const adsImageSrc = getSanityImageUrl(adsData?.image);
+  // Admissions is an internal editorial promotion, not a third-party sponsor.
+  if (adsImageSrc && adsData?.linkUrl === "/pendaftaran") {
+    return (
+      <aside className="w-[160px] shrink-0 hidden lg:block">
+        <a href="/pendaftaran" className="block rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b74b6]" aria-label="Informasi pendaftaran santriwan dan santriwati baru Pondok Pesantren Khoiro Ummah">
+          <img src={adsImageSrc} alt={adsData.image?.alt || adsData.title} width={480} height={1800} className="block w-full h-auto" loading="lazy" decoding="async" />
+        </a>
+      </aside>
+    );
+  }
+
 
   return (
     // Kelas Tailwind mendeteksi apakah isSticky aktif atau tidak saat di-scroll

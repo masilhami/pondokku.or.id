@@ -277,25 +277,25 @@ const portableTextComponents: PortableTextComponents = {
     ),
 
     h1: ({ children }) => (
-      <h2 className="mt-7 mb-3 text-xl font-medium text-gray-800">
+      <h2 className="mt-7 mb-3 text-xl font-bold text-gray-800">
         {children}
       </h2>
     ),
 
     h2: ({ children }) => (
-      <h2 className="mt-7 mb-3 text-xl font-medium text-gray-800">
+      <h2 className="mt-7 mb-3 text-xl font-bold text-gray-800">
         {children}
       </h2>
     ),
 
     h3: ({ children }) => (
-      <h3 className="mt-6 mb-3 text-lg font-medium text-gray-800">
+      <h3 className="mt-6 mb-3 text-lg font-bold text-gray-800">
         {children}
       </h3>
     ),
 
     h4: ({ children }) => (
-      <h4 className="mt-5 mb-2 text-base font-medium text-gray-800">
+      <h4 className="mt-5 mb-2 text-base font-bold text-gray-800">
         {children}
       </h4>
     ),
