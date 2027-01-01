@@ -1,7 +1,7 @@
 // components/MainHeadline.tsx
 'use client';
 
-import { urlFor } from "@/lib/media";
+import { articleThumbnail, articleYoutubeId } from "@/lib/article-thumbnail";
 import Link from "@/components/Link";
 
 interface PostData {
@@ -9,40 +9,13 @@ interface PostData {
   slug: string;
   publishedAt?: string;
   mainImage?: any;
+  body?: unknown;
   youtubeUrl?: string;
   categoryTitle?: string;
 }
 
 interface MainHeadlineProps {
   posts: PostData[];
-}
-
-// FUNGSI PAMUNGKAS: Ekstraksi ID Youtube (Mendukung watch, shorts, embed, & mobile)
-function getYoutubeThumbnail(url?: string): string | null {
-  if (!url) return null;
-  
-  const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
-  const shortsRegExp = /shorts\/([a-zA-Z0-9_-]{11})/;
-  
-  const match = url.match(regExp);
-  const shortsMatch = url.match(shortsRegExp);
-  
-  const videoId = (match && match[7].length === 11) ? match[7] : (shortsMatch ? shortsMatch[1] : null);
-  
-  if (videoId) {
-    // Menggunakan i.ytimg.com (lebih cepat & stabil)
-    return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-  }
-  return null;
-}
-
-function getSanityImageUrl(imageSource: any): string | null {
-  if (!imageSource || !imageSource.asset || !imageSource.asset._ref) return null;
-  try {
-    return urlFor(imageSource).url();
-  } catch {
-    return null;
-  }
 }
 
 export default function MainHeadline({ posts }: MainHeadlineProps) {
@@ -57,10 +30,7 @@ export default function MainHeadline({ posts }: MainHeadlineProps) {
   const topPost = posts[0];
   const gridPosts = posts.slice(1, 5);
 
-  const topPostSanityImg = getSanityImageUrl(topPost.mainImage);
-  const topPostYoutubeImg = getYoutubeThumbnail(topPost.youtubeUrl);
-  // Fallback ke placeholder jika dua-duanya kosong
-  const topPostFinalSrc = topPostSanityImg || topPostYoutubeImg || "https://placehold.co/600x400?text=No+Image";
+  const topPostFinalSrc = articleThumbnail(topPost) || "https://placehold.co/600x400?text=No+Image";
 
   return (
     <main className="flex-1 min-w-0 border border-gray-200 rounded-xl bg-white p-5 shadow-sm space-y-6">
@@ -89,7 +59,7 @@ export default function MainHeadline({ posts }: MainHeadlineProps) {
             />
             
             {/* Tombol Play Besar */}
-            {topPost.youtubeUrl && (
+            {articleYoutubeId(topPost) && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/10">
                 <div className="w-14 h-14 bg-red-600 text-white rounded-full flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
                   <svg className="w-6 h-6 fill-current ml-1" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -102,9 +72,7 @@ export default function MainHeadline({ posts }: MainHeadlineProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
         {gridPosts.map((post, index) => {
-          const postSanityImg = getSanityImageUrl(post.mainImage);
-          const postYoutubeImg = getYoutubeThumbnail(post.youtubeUrl);
-          const postFinalSrc = postSanityImg || postYoutubeImg || "https://placehold.co/200x150?text=No+Image";
+          const postFinalSrc = articleThumbnail(post) || "https://placehold.co/200x150?text=No+Image";
 
           return (
             <div key={post.slug || index} className="flex gap-3 min-w-0 items-start group justify-between">
@@ -128,7 +96,7 @@ export default function MainHeadline({ posts }: MainHeadlineProps) {
                     (e.target as HTMLImageElement).src = "https://placehold.co/200x150?text=Error";
                   }}
                 />
-                {post.youtubeUrl && (
+                {articleYoutubeId(post) && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/15">
                     <div className="w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center shadow-md">
                       <svg className="w-3 h-3 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>

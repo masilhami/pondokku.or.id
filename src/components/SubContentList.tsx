@@ -1,5 +1,5 @@
 // components/SubContentList.tsx
-import { urlFor } from "@/lib/media";
+import { articleThumbnail } from "@/lib/article-thumbnail";
 import Link from "@/components/Link";
 
 interface PostItem {
@@ -7,6 +7,8 @@ interface PostItem {
   slug: string;
   publishedAt?: string;
   mainImage?: any;
+  youtubeUrl?: string;
+  body?: unknown;
   categoryTitle?: string;
 }
 
@@ -56,9 +58,9 @@ export default function SubContentList({ posts }: SubContentListProps) {
             
             {/* Thumbnail Gambar Berita */}
             <Link href={`/blog/${news.slug}`} className="w-28 h-20 bg-gray-100 rounded-lg shrink-0 overflow-hidden block relative">
-              {news.mainImage ? (
+              {articleThumbnail(news) ? (
                 <img 
-                  src={urlFor(news.mainImage).url()} 
+                  src={articleThumbnail(news)!} 
                   alt={news.title}
                   className="w-full h-full object-cover object-center group-hover:scale-102 transition-transform duration-200"
                 />

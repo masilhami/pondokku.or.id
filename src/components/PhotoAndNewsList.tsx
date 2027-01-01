@@ -1,7 +1,7 @@
 // components/PhotoAndNewsList.tsx
 'use client';
 
-import { urlFor } from "@/lib/media";
+import { articleThumbnail, articleYoutubeId } from "@/lib/article-thumbnail";
 import Link from "@/components/Link";
 
 interface NewsItem {
@@ -9,39 +9,13 @@ interface NewsItem {
   slug: string;
   publishedAt?: string;
   mainImage?: any;
+  body?: unknown;
   youtubeUrl?: string; // Ditambahkan untuk melacak link youtube
   categoryTitle?: string;
 }
 
 interface PhotoAndNewsListProps {
   posts: NewsItem[];
-}
-
-// UTILITY 1: Ambil thumbnail YouTube secara aman
-function getYoutubeThumbnail(url?: string): string | null {
-  if (!url) return null;
-  const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
-  const shortsRegExp = /shorts\/([a-zA-Z0-9_-]{11})/;
-  
-  const match = url.match(regExp);
-  const shortsMatch = url.match(shortsRegExp);
-  
-  const videoId = (match && match[7].length === 11) ? match[7] : (shortsMatch ? shortsMatch[1] : null);
-  
-  if (videoId) {
-    return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-  }
-  return null;
-}
-
-// UTILITY 2: Ambil gambar Sanity secara aman
-function getSanityImageUrl(imageSource: any): string | null {
-  if (!imageSource || !imageSource.asset || !imageSource.asset._ref) return null;
-  try {
-    return urlFor(imageSource).url();
-  } catch {
-    return null;
-  }
 }
 
 function timeAgo(dateString?: string) {
@@ -81,9 +55,7 @@ export default function PhotoAndNewsList({ posts }: PhotoAndNewsListProps) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {photoPosts.map((post, idx) => {
-              const sanityImg = getSanityImageUrl(post.mainImage);
-              const youtubeImg = getYoutubeThumbnail(post.youtubeUrl);
-              const finalSrc = sanityImg || youtubeImg || "https://placehold.co/600x400?text=No+Image";
+              const finalSrc = articleThumbnail(post) || "https://placehold.co/600x400?text=No+Image";
 
               return (
                 <div key={post.slug || idx} className="space-y-2 group cursor-pointer">
@@ -97,7 +69,7 @@ export default function PhotoAndNewsList({ posts }: PhotoAndNewsListProps) {
                           (e.target as HTMLImageElement).src = "https://placehold.co/600x400?text=Error";
                         }}
                       />
-                      {post.youtubeUrl && (
+                      {articleYoutubeId(post) && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/10">
                           <div className="w-10 h-10 bg-red-600 text-white rounded-full flex items-center justify-center shadow">
                             <svg className="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -124,9 +96,7 @@ export default function PhotoAndNewsList({ posts }: PhotoAndNewsListProps) {
       {listNews.length > 0 && (
         <div className="divide-y divide-gray-100 border-t pt-4">
           {listNews.map((news, idx) => {
-            const sanityImg = getSanityImageUrl(news.mainImage);
-            const youtubeImg = getYoutubeThumbnail(news.youtubeUrl);
-            const finalSrc = sanityImg || youtubeImg || "https://placehold.co/200x150?text=No+Image";
+            const finalSrc = articleThumbnail(news) || "https://placehold.co/200x150?text=No+Image";
 
             return (
               <div key={news.slug || idx} className="flex gap-4 py-4 first:pt-0 last:pb-0 justify-between items-start group cursor-pointer">
@@ -155,7 +125,7 @@ export default function PhotoAndNewsList({ posts }: PhotoAndNewsListProps) {
                       (e.target as HTMLImageElement).src = "https://placehold.co/200x150?text=Error";
                     }}
                   />
-                  {news.youtubeUrl && (
+                  {articleYoutubeId(news) && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/10">
                       <div className="w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center shadow-xs">
                         <svg className="w-3 h-3 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>

@@ -2,13 +2,15 @@
 'use client';
 
 import { useState } from "react";
-import { urlFor } from "@/lib/media";
+import { articleThumbnail } from "@/lib/article-thumbnail";
 import Link from "@/components/Link";
 
 interface HighlightPost {
   title: string;
   slug: string;
   mainImage?: any;
+  youtubeUrl?: string;
+  body?: unknown;
 }
 
 interface HighlightCategory {
@@ -103,9 +105,9 @@ export default function NewsHighlights({ highlightData }: NewsHighlightsProps) {
                 
                 {/* Thumbnail Gambar Berita */}
                 <Link href={`/blog/${post.slug}`} className="w-24 h-24 bg-gray-100 rounded-xl overflow-hidden shrink-0 block relative shadow-sm border border-gray-100">
-                  {post.mainImage ? (
+                  {articleThumbnail(post) ? (
                     <img 
-                      src={urlFor(post.mainImage).url()} 
+                      src={articleThumbnail(post)!} 
                       alt={post.title} 
                       className="w-full h-full object-cover object-center group-hover:scale-102 transition-transform duration-200"
                     />

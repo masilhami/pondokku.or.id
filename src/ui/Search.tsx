@@ -3,18 +3,8 @@
 
 import { useEffect, useState, Suspense } from 'react';
 
-import { urlFor } from "@/lib/media";
+import { articleThumbnail } from "@/lib/article-thumbnail";
 import Link from "@/components/Link";
-
-// UTILITY: Ambil gambar Sanity secara aman
-function getSanityImageUrl(imageSource: any): string | null {
-  if (!imageSource || !imageSource.asset || !imageSource.asset._ref) return null;
-  try {
-    return urlFor(imageSource).url();
-  } catch {
-    return null;
-  }
-}
 
 // HELPER: Format tanggal ringkas ala Google
 function formatGoogleDate(dateString: string) {
@@ -76,7 +66,7 @@ export default function SearchResultsContent({queryParam,results}: {queryParam:s
           {!loading && results.length > 0 && (
             <div className="space-y-8">
               {results.map((item, idx) => {
-                const itemImg = getSanityImageUrl(item.mainImage);
+                const itemImg = articleThumbnail(item);
                 return (
                   <div key={idx} className="max-w-[650px] font-sans group">
                     
