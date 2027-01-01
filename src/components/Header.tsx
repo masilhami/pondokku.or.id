@@ -384,8 +384,18 @@ export default function Header({midBannerData=null}: {midBannerData?:any}) {
             </div>
           ) : (
             <div className="w-full bg-white p-2 md:p-2.5 rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.1)]">
-              <div className="w-full h-[90px] md:h-[120px] bg-slate-50 rounded-xl border border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 text-xs font-sans">
-                <span className="font-bold tracking-wider text-[10px] text-gray-400">RUANG INFORMASI PENGUMUMAN UTAMA PESANTREN</span>
+              <div className="relative isolate flex w-full h-[120px] lg:h-[140px] overflow-hidden rounded-xl bg-slate-100" role="group" aria-label="Dokumentasi aktivitas santri Pondok Pesantren Khoiro Ummah">
+                {[
+                  {src: 'belajar-kelas', alt: 'Santri mengikuti kegiatan belajar di ruang kelas', position: '50% 57%', width:640,height:359},
+                  {src: 'kajian', alt: 'Suasana kajian bersama di pesantren', position: '50% 58%', width:640,height:360},
+                  {src: 'belajar-bersama', alt: 'Santri belajar bersama dengan buku catatan', position: '47% 57%', width:640,height:480},
+                  {src: 'kegiatan-bersama', alt: 'Dokumentasi kegiatan bersama santri', position: '50% 50%', width:640,height:480},
+                  {src: 'kegiatan-panggung', alt: 'Santri mengikuti kegiatan di panggung pesantren', position: '50% 53%', width:640,height:480},
+                ].map((photo,index)=>(
+                  <div key={photo.src} className="relative h-full min-w-0 flex-1" style={index===0?undefined:{marginLeft:'-3.8%',maskImage:'linear-gradient(to right, transparent 0%, #000 23%, #000 100%)',WebkitMaskImage:'linear-gradient(to right, transparent 0%, #000 23%, #000 100%)'}}>
+                    <img src={'/images/aktivitas-santri/'+photo.src+'.webp'} alt={photo.alt} width={photo.width} height={photo.height} decoding="async" className="absolute inset-0 h-full w-full object-cover" style={{objectPosition:photo.position}} />
+                  </div>
+                ))}
               </div>
             </div>
           )}
