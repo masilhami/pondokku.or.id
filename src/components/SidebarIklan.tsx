@@ -24,15 +24,16 @@ export default function SidebarIklan({adsData=null, posts=[]}: {adsData?:any;pos
          ========================================================= */}
       {adsData && adsImageSrc ? (
         /* Jika data banner terisi di CMS, tampilkan banner link aktif */
-        <div className="w-full h-[600px] border border-gray-200 rounded-xl overflow-hidden shadow-sm relative group">
-          <a href={adsData.linkUrl || "#"} target="_blank" rel="noopener noreferrer" className="block w-full h-full relative">
+        <div className="w-full max-w-[300px] mx-auto aspect-[1/2] border border-gray-200 rounded-xl overflow-hidden shadow-sm relative group">
+          <a href={adsData.linkUrl || "#"} target="_blank" rel="sponsored noopener noreferrer" className="block w-full h-full relative">
             <img 
               src={adsImageSrc} 
-              alt={adsData.title || "Iklan Portal"} 
-              className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.01]"
+              alt={adsData.image?.alt || adsData.title || "Iklan Portal"}
+              width={600} height={1200} loading="lazy" decoding="async" 
+              className="w-full h-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.01]"
             />
             <span className="absolute top-2 right-2 bg-black/50 text-white text-[9px] px-1.5 py-0.5 rounded uppercase font-sans tracking-wider">
-              Ads 300x600
+              Iklan
             </span>
           </a>
         </div>
