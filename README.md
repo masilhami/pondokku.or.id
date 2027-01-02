@@ -1,36 +1,18 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pondokku Astro / Studio
+Portal Pondok Pesantren Khoiro Ummah. Desain frontend mempertahankan JSX, logo dan kelas Tailwind dari situs sebelumnya, sekarang SSR Astro dengan React islands untuk navigasi dan slideshow. Tidak ada ketergantungan runtime Next.js, Sanity Studio, klien Sanity, atau CDN Sanity. Portable Text dipakai sebagai format konten netral agar format artikel lama tidak hilang.
 
-## Getting Started
+## Infrastruktur & keamanan
+- Cloudflare Workers adapter (Astro 7, config Cloudflare baru), Neon Postgres, Neon Managed Better Auth. Gambar di tabel BLOB Neon (maks. 8 MB per file) untuk tahap awal tanpa mengaktifkan layanan berbayar. Cloudflare dapat menggunakan cache untuk media publik; pindahkan ke R2 secara terencana apabila volume besar. Tidak ada akses DB dari browser.
+- CMS /admin, /studio menuju CMS baru. Roles admin, editor, author dicek server dari cms_member dengan ID auth yang sah. Author hanya mengedit draf sendiri; editor/admin dapat menerbitkan, menarik publikasi, memulihkan revisi. Tidak ada pendaftaran CMS publik atau sandi bawaan. Pemilik masuk dengan kode email sekali pakai (OTP) dari Neon Auth; opsi sandi tersedia bagi akun yang telah memiliki sandi. Penyedia email bawaan hanya untuk uji awal; siapkan layanan email terverifikasi sebelum cutover. Provisioning akun pemilik dilakukan melalui Neon Auth untuk email yang dikonfirmasi pemilik, lalu tautkan ID pengguna di cms_member. Nonaktifkan sign-up setelah akun dibuat. Jangan mengizinkan peran berdasarkan email yang belum terverifikasi.
+- Artikel, kategori, prestasi, banner, slideshow, halaman profil/kontak/redaksi/visi/privasi, media. Perubahan draf tidak mengubah versi publik hingga publikasi, revisi optimistik, riwayat dan restore draf, preview editor. Slug konten yang pernah terbit tetap dimiliki dokumen awal, juga saat ditarik; penerbitan ulang memakai URL lama. Perubahan URL memerlukan migrasi redirect yang disengaja.
+- Tautan dan markup dirender dengan React; gambar disimpan sebagai media biner dengan ID hash. Foto draf tidak publik hingga digunakan dalam publikasi. Media yang pernah terbit tetap tersedia untuk mempertahankan URL. Pantau kapasitas Free Plan. Tidak ada klaim fitur komentar/reaksi aktif sebelum moderasi dan izin disiapkan.
 
-First, run the development server:
+## Setup & pengujian
+1. Buat proyek Neon khusus, branch preview terpisah; jalankan db/001_cms.sql lalu db/002_reserve_slugs.sql pada branch preview menggunakan koneksi langsung. Aktifkan Neon Auth Better Auth dan konfigurasi trusted origins untuk preview/production. Simpan DATABASE_URL, NEON_AUTH_BASE_URL, NEON_AUTH_JWKS_URL dalam secret Cloudflare. Untuk lokal gunakan .dev.vars (gitignored).
+2. Jalankan npm ci, npm test, npm run check, npm run build. npm run dev atau npm run preview menggunakan adapter Cloudflare. Untuk uji lokal Node (bukan produksi), PONDOk_NODE_TEST=1 npm run build lalu node --env-file=.dev.vars dist/server/entry.mjs.
+3. Migrasi legacy sekali saja: IMPORT_CONFIRM=pondokku-astro node --env-file=.dev.vars scripts/import-legacy.mjs. Skrip membaca hanya dokumen yang dipublikasikan dari proyek lama, menyalin gambar biner, mempertahankan slug dan blok artikel. Tidak mengubah Sanity, tidak menghapus data, konflik ID diabaikan agar tidak menimpa perubahan CMS. Simpan backup terpisah; lakukan rekonsiliasi jumlah, konten, author, tanggal, gambar, URL, dan periksa draf lama melalui Studio sebelum pemutusan. Jangan memakai skrip otomatis sebagai sinkronisasi terus-menerus.
+4. Untuk staging, gunakan `PONDOKKU_DEPLOY_TARGET=preview npm run build` agar Worker terpisah bernama `pondokku-astro-preview`, kemudian `node scripts/test-worker-preview.mjs` (uji bundle Worker dengan binding sintetis). Domain selain www/apex resmi mendapat noindex,nofollow dan robots.txt tanpa sitemap. Hanya gunakan data staging dan jangan pasang custom domain pada preview. Build production Workers dengan npm run build; gunakan Cloudflare CLI npm run deploy di akun pemilik domain setelah konfigurasi secret, domain preview, kuota, dan hak akses diverifikasi. Jangan mengganti DNS/domain produksi atau menghapus proyek lama hingga uji publik dan redaksi serta persetujuan cutover selesai. Sebelum peralihan, bandingkan snapshot sumber saat ini dengan target secara read-only: node --env-file=.dev.vars.main scripts/import-legacy.mjs --verify. Exit 2 berarti ada konflik. Jangan mengandalkan rerun import yang tidak menimpa ID; periksa perubahan isi, terbit/tarik, media, dan draf CMS. Jika target tidak memiliki edit redaksi yang sah, siapkan snapshot final di branch baru; jika ada edit, selesaikan per item tanpa menimpa otomatis. Pastikan www.pondokku.or.id dan pondokku.or.id diuji terpisah (redirect apex ke www). Jangan hapus DNS atau email routing lama; ekspor dan cek rencana rollback. Cloudflare config tidak mengikat custom domain otomatis.
+5. Admin: buat role membership di database dengan ID akun Neon Auth yang diverifikasi, bukan sembarang email. Contoh SQL parameterized: insert into cms_member(auth_user_id,role,display_name) values ($1,'admin',$2). Gunakan akun pribadi, tidak memposting password di repo/chat. Verifikasi login, role dan revoke akses.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Catatan editorial
+Halaman kontak dan pengasuh lama berisi data sekolah lain/placeholder; dihapus dari kandidat agar tidak menyesatkan. Lokasi Bentar, Salem, Brebes berasal dari profil situs lama. Pengelola harus mengisi informasi kontak, daftar pengasuh, redaksi, dan kebijakan privasi resmi melalui Halaman situs sebelum cutover. Link /galeri, /agenda, /pengumuman, /sitemap dan hasil pencarian kini dirutekan. Tombol komentar dan reaksi belum aktif; tidak berpura-pura mengirim. Jangan menerbitkan data contoh QA di domain publik.

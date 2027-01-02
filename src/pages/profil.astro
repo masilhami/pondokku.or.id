@@ -1,0 +1,8 @@
+---
+import Public from "../layouts/Public.astro";
+import Content from "../ui/Profil";
+import {loadSite} from "../lib/content";
+import CmsPage from "../ui/CmsPage";
+const data=await loadSite();const page=data.pages.find(p=>p.slug==="profil");
+---
+<Public title="Profil Pesantren" midBanner={data.midBanner} pageSeoData={page}>{page?<CmsPage page={page}/>:<Content/>}</Public>

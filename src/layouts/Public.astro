@@ -1,0 +1,24 @@
+---
+import '../styles.css';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
+import {isLiveHost} from '../lib/site-host';
+import {siteUrl as site, schoolName as brand, homeTitle, pageSeo, structuredData} from '../lib/seo';
+const {title=homeTitle,description:explicitDescription,image='/images/banner-og.jpg',imageAlt,canonical=site+Astro.url.pathname,article=false,author,publishedAt,midBanner=null,noindex=false,pageSeoData}=Astro.props;
+const {title:headline,fullTitle,description}=pageSeo(Astro.url.pathname,title,pageSeoData,explicitDescription);
+const shareImage=new URL(image||'/images/banner-og.jpg',site).href;
+const defaultImage=shareImage===site+'/images/banner-og.jpg';
+const shareImageAlt=imageAlt?.trim()|| (defaultImage?'Pondok Pesantren Khoiro Ummah':headline);
+const structured=structuredData({title:headline,description,image:shareImage,canonical,article,author,publishedAt});
+
+---
+<!doctype html><html lang="id" class="h-full antialiased"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{fullTitle}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/>
+{!isLiveHost(Astro.url.hostname)?<meta name="robots" content="noindex,nofollow"/>:noindex&&<meta name="robots" content="noindex,follow"/>}
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=pondokku"/>
+<meta property="og:type" content={article?'article':'website'}/><meta property="og:locale" content="id_ID"/><meta property="og:site_name" content={brand}/><meta property="og:url" content={canonical}/><meta property="og:title" content={fullTitle}/><meta property="og:description" content={description}/><meta property="og:image" content={shareImage}/><meta property="og:image:alt" content={shareImageAlt}/>{defaultImage&&<><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="675"/><meta property="og:image:type" content="image/jpeg"/></>}
+<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={fullTitle}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={shareImage}/><meta name="twitter:image:alt" content={shareImageAlt}/>
+{article&&publishedAt&&<meta property="article:published_time" content={publishedAt}/>}
+<script type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g,'\\u003c')} />
+</head><body class="min-h-full bg-gray-50 flex flex-col font-sans antialiased text-gray-900"><Header midBannerData={midBanner} client:load/><main class="flex-1"><slot/></main><Footer/></body></html>

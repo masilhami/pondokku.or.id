@@ -1,0 +1,3 @@
+import type {APIRoute} from 'astro';
+import {db} from '../../../lib/db';import {member} from '../../../lib/auth';
+export const GET:APIRoute=async({request,url})=>{const a=await member(request);const h={'Cache-Control':'private,no-store'};if(!a)return Response.json({error:'Tidak memiliki akses.'},{status:401,headers:h});const id=url.searchParams.get('id');const rows=await db()`select r.revision,r.action,r.created_at,r.snapshot from cms_revision r join cms_document d on d.id=r.document_id where r.document_id=${id} and (${a.role!=='author'} or d.updated_by=${a.id}) order by revision desc limit 50`;return Response.json({rows},{headers:h});};

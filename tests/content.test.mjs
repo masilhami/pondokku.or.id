@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateDoc,validSlug,slugify,safeLink,mediaIds} from '../src/lib/validate.ts';
+const body=[{_type:'block',_key:'one',style:'normal',markDefs:[{_type:'link',_key:'a',href:'https://example.org/'}],children:[{_type:'span',_key:'s',text:'Teks ',marks:['strong']},{_type:'span',_key:'t',text:'dengan tautan',marks:['a']}]}];
+test('preserves authored span whitespace and links',()=>{const d=validateDoc('post',{title:'Uji',slug:'uji',categoryId:'cat',body},true);assert.equal(d.body[0].children.map(x=>x.text).join(''),'Teks dengan tautan');assert.equal(d.body[0].markDefs[0].href,'https://example.org/');assert.equal(d.body[0].children[0].marks[0],'strong');});
+test('rejects javascript and protocol-relative links',()=>{assert.equal(safeLink('javascript:alert(1)'),'');assert.equal(safeLink('//attacker.invalid'),'');assert.equal(safeLink('/profil'),'/profil');});
+test('validates canonical slug and required fields',()=>{assert.equal(slugify('Kajian: Al-Qur’an'), 'kajian-al-qur-an');assert.ok(validSlug('berita-lama'));assert.ok(!validSlug('../admin'));assert.throws(()=>validateDoc('post',{title:'Test',slug:'../admin',body},false));assert.throws(()=>validateDoc('post',{title:'Test',slug:'test',body},true));});
+test('disallows arbitrary page routes and accepts supported routes',()=>{assert.throws(()=>validateDoc('page',{title:'Hack',slug:'admin',body},true));assert.equal(validateDoc('page',{title:'Kontak',slug:'kontak',body},true).slug,'kontak');});
+test('normalizes images to local media ID',()=>{const d=validateDoc('post',{title:'Test',slug:'test',body,mainImage:{asset:{_ref:'image-1',url:'https://attacker.invalid/x'}}});assert.equal(d.mainImage.asset.url,'/media/image-1');assert.deepEqual(mediaIds(d),['image-1']);});
