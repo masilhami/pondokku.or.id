@@ -31,6 +31,9 @@ try{
  assert.match(html,/Bentar, Salem, Brebes, Jawa Tengah, Indonesia/);
  assert.match(html,/BreadcrumbList/);
  assert.match(html,/Ustadz Razif Abdullah/);
+ assert.match(html,/src="\/images\/santriwati-khoiro-ummah\.webp"/);
+ assert.match(html,/alt="Foto bersama santriwati Pondok Pesantren Khoiro Ummah"/);
+ assert.ok(fs.statSync(base+'/assets/images/santriwati-khoiro-ummah.webp').size < 100000);
  assert.match(html,/https:\/\/wa\.me\/62818559719\?text=/);
  assert.doesNotMatch(html,/Nama lengkap calon santri/);
  for(const alias of ['psb','ppdb']){

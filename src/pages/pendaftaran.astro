@@ -20,7 +20,8 @@ const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',item
     <section class="relative isolate overflow-hidden rounded-2xl bg-[#07385d] text-white px-6 sm:px-12 py-10 sm:py-14 shadow-xl">
       <div aria-hidden="true" class="absolute -right-20 -top-32 h-[340px] w-[340px] rounded-full bg-[#147bba]/30 blur-3xl"></div>
       <div aria-hidden="true" class="absolute right-4 bottom-0 w-52 h-52 rounded-full bg-[#20b9d8]/15 blur-3xl"></div>
-      <div class="relative max-w-[760px]">
+      <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
+      <div class="min-w-0">
         <p class="inline-flex gap-2 items-center bg-white/10 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/90"><FaUniversity aria-hidden="true" /> Penerimaan santri baru</p>
         <h1 class="mt-5 text-[2rem] sm:text-[3rem] font-extrabold tracking-tight leading-tight">Pendaftaran Santri Baru<br/><span class="text-[#a6e4ff]">Pondok Pesantren Khoiro Ummah</span></h1>
         <p class="mt-5 text-base sm:text-lg text-white/90 leading-relaxed max-w-[600px]">Mulai langkah pendidikan di lingkungan pesantren. Temukan informasi pendaftaran dan persiapkan kebutuhan calon santri bersama orang tua atau wali.</p>
@@ -29,6 +30,13 @@ const breadcrumbs={'@context':'https://schema.org','@type':'BreadcrumbList',item
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-lg bg-[#167b45] text-white px-5 py-3.5 text-sm font-bold hover:bg-[#116435] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><FaWhatsapp aria-hidden="true"/> Daftar via WhatsApp <FaArrowRight aria-hidden="true"/></a>
           <a href="/profil" class="inline-flex items-center gap-2 rounded-lg bg-[#195a84] px-5 py-3.5 text-sm font-semibold hover:bg-[#2379ac]">Kenali pesantren <FaBookOpen aria-hidden="true"/></a>
         </div>
+      </div>
+      <figure class="min-w-0 self-center">
+        <div class="overflow-hidden rounded-2xl ring-1 ring-white/20 bg-[#07385d] shadow-lg">
+          <img src="/images/santriwati-khoiro-ummah.webp" alt="Foto bersama santriwati Pondok Pesantren Khoiro Ummah" width="960" height="720" class="block w-full h-auto" fetchpriority="high" decoding="async" />
+        </div>
+        <figcaption class="mt-3 text-xs text-white/75 leading-relaxed">Dokumentasi santriwati Pondok Pesantren Khoiro Ummah.</figcaption>
+      </figure>
       </div>
     </section>
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px] mt-8">
